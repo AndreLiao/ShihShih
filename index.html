@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="拾拾進度表">
+<title>拾拾室內設計｜多案件設計工程進度表</title>
+<meta name="description" content="拾拾室內設計多案件設計與工程進度追蹤工作台">
+<style>
+:root{
+  --bg:#f7f3ec; --surface:#fffdf8; 
+  --surface2:#f1eadd; --ink:#3d3830; --muted:#8a8175; --faint:#b3a893;
+  --line:#e6ddd0; --accent:#b5674c; --accent-dark:#9a543c; --accent-soft:#f3e2d9;
+  --sage:#7d8b6f; --sage-soft:#e6eadd;
+  --gold:#c2a15c; --danger:#b04a3a;
+  --radius:16px; --shadow:0 2px 14px rgba(93,74,52,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:1rem;color:var(--ink)}
+a{color:var(--accent-dark)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+
+/* ---------- header ---------- */
+header.top{padding:44px 0 8px;text-align:left}
+.brand-eyebrow{font-size:.8rem;letter-spacing:.35em;color:var(--accent);font-weight:600}
+h1.brand{
+  font-family:"Noto Serif TC","Songti TC",Georgia,serif;
+  font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:700;letter-spacing:.06em;margin:6px 0 4px;
+}
+.brand-sub{color:var(--muted);font-size:.95rem}
+.top-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 6px;align-items:center}
+.spacer{flex:1}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:8px 16px;border-radius:999px;font-size:.92rem;transition:all .15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-dark);color:#fff}
+.btn.sage{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.sage:hover{filter:brightness(.94);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--accent-dark);border-color:var(--line)}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn.small{padding:4px 12px;font-size:.85rem}
+.btn.active-toggle{background:var(--sage);border-color:var(--sage);color:#fff}
+.icon-btn{
+  border:none;background:transparent;color:var(--faint);font-size:.85rem;
+  padding:3px 7px;border-radius:8px;line-height:1.4;white-space:nowrap;
+}
+.icon-btn:hover{color:var(--accent-dark);background:var(--accent-soft)}
+.icon-btn.danger:hover{color:var(--danger);background:#f6e3de}
+
+/* ---------- dashboard ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 14px}
+.search-box{position:relative;flex:1 1 240px;max-width:380px}
+.search-box input{
+  width:100%;padding:10px 16px 10px 38px;border:1px solid var(--line);
+  border-radius:999px;background:var(--surface);outline:none;
+}
+.search-box input:focus{border-color:var(--accent)}
+.search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:5px 15px;border-radius:999px;font-size:.88rem;transition:all .15s;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent-dark)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#f7f3ec}
+.summary-line{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,border-color .15s;
+  display:flex;flex-direction:column;gap:12px;
+}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card-head{display:flex;align-items:flex-start;gap:10px}
+.card h2{
+  font-family:"Noto Serif TC","Songti TC",Georgia,serif;
+  font-size:1.3rem;letter-spacing:.04em;flex:1;word-break:break-word;
+}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{
+  font-size:.76rem;padding:2px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap;
+}
+.badge.type{background:var(--accent-soft);color:var(--accent-dark)}
+.badge.type.design-only{background:var(--sage-soft);color:#5c6a4f}
+.badge.status{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.badge.status.in-progress{background:#eef0e6;color:#5c6a4f;border-color:#d8dec9}
+.badge.status.completed{background:var(--sage);color:#fff;border-color:var(--sage)}
+.badge.status.pending-measure{background:#f7ecd4;color:#8a6d2f;border-color:#ead9ae}
+.badge.viewer{background:var(--sage);color:#fff}
+.invite-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:20px 0 8px}
+.invite-panel p{color:var(--muted);font-size:.93rem;margin-bottom:12px}
+.invite-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;letter-spacing:.18em;font-weight:700;background:var(--surface2);border:1px dashed var(--accent);border-radius:12px;padding:14px;text-align:center;margin:12px 0;word-break:break-all}
+.member-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #f0e9db;font-size:.93rem}
+.member-row .spacer{flex:1}
+.member-meta{color:var(--muted);font-size:.85rem}
+.empty-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.viewer-banner{background:var(--sage-soft);border:1px solid #d8dec9;color:#5c6a4f;border-radius:12px;padding:11px 16px;margin-top:18px;font-size:.93rem}
+.progress-row{display:flex;align-items:center;gap:12px}
+.progress-track{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.progress-fill{
+  height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sage),#9aa98a);
+  transition:width .5s ease;
+}
+.progress-fill.full{background:linear-gradient(90deg,var(--accent),var(--gold))}
+.progress-pct{font-family:"Noto Serif TC",Georgia,serif;font-size:1.25rem;font-weight:700;min-width:52px;text-align:right}
+.card-meta{color:var(--muted);font-size:.88rem;display:flex;flex-direction:column;gap:2px}
+.card-meta .next b{color:var(--accent-dark);font-weight:600}
+.card-note{color:var(--muted);font-size:.88rem;border-left:3px solid var(--accent-soft);padding-left:10px;word-break:break-word}
+.card-actions{display:flex;gap:4px;justify-content:flex-end;border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.empty{
+  text-align:center;color:var(--muted);padding:64px 20px;border:1px dashed var(--line);
+  border-radius:var(--radius);background:var(--surface);
+}
+
+/* ---------- detail ---------- */
+.back-link{margin:26px 0 6px}
+.detail-head{margin:10px 0 4px}
+.detail-head h2{
+  font-family:"Noto Serif TC","Songti TC",Georgia,serif;
+  font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:.05em;word-break:break-word;
+}
+.detail-meta{color:var(--muted);font-size:.93rem;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.detail-note{
+  margin-top:14px;background:var(--surface);border:1px solid var(--line);
+  border-left:4px solid var(--accent);border-radius:12px;padding:12px 16px;color:var(--ink);
+  white-space:pre-wrap;word-break:break-word;
+}
+.overall{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px;margin:20px 0 8px;
+}
+.overall .progress-pct{font-size:1.9rem;min-width:84px}
+.overall .progress-track{height:12px}
+.overall-label{color:var(--muted);font-size:.88rem;margin-bottom:8px;letter-spacing:.1em}
+.section-title{
+  font-family:"Noto Serif TC","Songti TC",Georgia,serif;font-size:1.15rem;
+  letter-spacing:.12em;margin:34px 0 14px;display:flex;align-items:center;gap:12px;
+}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.stage{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow);
+}
+.stage-head{
+  display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;user-select:none;
+}
+.stage-head:hover{background:#fbf7ef}
+.stage-arrow{color:var(--faint);transition:transform .2s;font-size:.8rem;flex:none}
+.stage.open .stage-arrow{transform:rotate(90deg)}
+.stage-name{font-weight:700;letter-spacing:.05em;flex:1;word-break:break-word}
+.stage-kind{font-size:.74rem;color:var(--muted);border:1px solid var(--line);padding:1px 8px;border-radius:99px;white-space:nowrap}
+.stage-pct{font-family:"Noto Serif TC",Georgia,serif;font-weight:700;color:var(--sage);min-width:44px;text-align:right}
+.stage.done .stage-pct{color:var(--accent)}
+.stage-bar{height:5px;background:var(--surface2)}
+.stage-bar>div{height:100%;background:var(--sage);transition:width .4s}
+.stage.done .stage-bar>div{background:var(--accent)}
+.stage-body{display:none;padding:8px 20px 18px}
+.stage.open .stage-body{display:block}
+.task{
+  display:flex;align-items:center;gap:12px;padding:9px 4px;
+  border-bottom:1px solid #f0e9db;
+}
+.task:last-of-type{border-bottom:none}
+.task label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;word-break:break-word}
+.task input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;
+  border:2px solid var(--faint);border-radius:7px;background:#fff;cursor:pointer;
+  display:grid;place-content:center;transition:all .15s;margin:0;
+}
+.task input[type=checkbox]:checked{background:var(--sage);border-color:var(--sage)}
+.task input[type=checkbox]:checked::after{
+  content:"";width:11px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;
+  transform:rotate(-45deg) translate(1px,-1px);
+}
+.task input[type=checkbox]:disabled{cursor:default;opacity:.85}
+.task.done .task-title{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--sage)}
+.add-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.add-row input{
+  flex:1 1 200px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;
+  background:#fff;outline:none;
+}
+.add-row input:focus{border-color:var(--accent)}
+
+/* ---------- photos ---------- */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.photo{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface2)}
+.photo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}
+.photo figcaption{font-size:.8rem;color:var(--muted);padding:6px 10px;word-break:break-word;background:var(--surface)}
+.photo .del-photo{
+  position:absolute;top:6px;right:6px;background:rgba(61,56,48,.75);color:#fff;border:none;
+  border-radius:99px;padding:3px 10px;font-size:.78rem;
+}
+.photo .del-photo:hover{background:var(--danger)}
+.no-photos{color:var(--muted);font-size:.92rem;border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;background:var(--surface)}
+
+/* ---------- lightbox / modal / toast ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(43,38,31,.88);z-index:60;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.overlay.show{display:flex}
+.lightbox-img{max-width:min(94vw,1100px);max-height:82vh;border-radius:10px;box-shadow:0 12px 50px rgba(0,0,0,.5)}
+.lightbox-cap{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:#f1eadd;font-size:.95rem;padding:0 70px}
+.lb-btn{
+  position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,253,248,.14);
+  color:#fff;border:1px solid rgba(255,255,255,.35);width:44px;height:44px;border-radius:50%;
+  font-size:1.2rem;display:grid;place-content:center;
+}
+.lb-btn:hover{background:rgba(255,255,255,.3)}
+.lb-prev{left:16px}.lb-next{right:16px}
+.lb-close{top:18px;right:18px;transform:none}
+.modal-box{
+  background:var(--surface);border-radius:var(--radius);padding:28px;width:min(94vw,480px);
+  max-height:90vh;overflow:auto;box-shadow:0 18px 60px rgba(0,0,0,.35);
+}
+.modal-box h3{font-family:"Noto Serif TC",Georgia,serif;font-size:1.25rem;margin-bottom:18px;letter-spacing:.05em}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:70px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+#toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,80px);z-index:80;
+  background:var(--ink);color:#f7f3ec;padding:12px 24px;border-radius:999px;font-size:.95rem;
+  box-shadow:0 10px 34px rgba(0,0,0,.3);opacity:0;transition:all .35s cubic-bezier(.2,.9,.3,1.2);
+  max-width:92vw;text-align:center;pointer-events:none;
+}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.confetti{position:fixed;top:-14px;z-index:79;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.15}}
+.preview-banner{
+  display:none;background:var(--sage-soft);border:1px solid #d8dec9;color:#5c6a4f;
+  border-radius:12px;padding:10px 16px;margin-top:18px;font-size:.92rem;
+}
+body.preview .preview-banner{display:block}
+body.preview .edit-only{display:none !important}
+/* ---------- 資料庫版：同步狀態 / 登入 / 設定 ---------- */
+body.readonly .edit-only{display:none !important}
+.account-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px;
+  font-size:.88rem;color:var(--muted)}
+.sync-status{display:inline-flex;align-items:center;gap:7px}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--sage);flex:none}
+.sync-status.syncing .sync-dot{background:var(--gold);animation:pulse 1s infinite alternate}
+.sync-status.offline .sync-dot,.sync-status.error .sync-dot{background:var(--danger)}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+.offline-banner,.demo-banner{border-radius:12px;padding:11px 16px;margin-top:18px;font-size:.93rem}
+.offline-banner{background:#f7ecd4;border:1px solid #ead9ae;color:#8a6d2f}
+.demo-banner{background:var(--accent-soft);border:1px solid #e8cdbd;color:var(--accent-dark)}
+.auth-box{max-width:440px;margin:36px auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:30px}
+.auth-box h2{font-family:"Noto Serif TC",Georgia,serif;font-size:1.3rem;letter-spacing:.05em;margin-bottom:6px}
+.auth-box .sub{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+.auth-box .btn.primary{width:100%;justify-content:center;padding:11px;font-size:1rem;margin-top:6px}
+.auth-error{background:#f6e3de;border:1px solid #e5c2b8;color:var(--danger);
+  border-radius:10px;padding:10px 14px;font-size:.92rem;margin-bottom:14px}
+.auth-note{background:var(--sage-soft);border:1px solid #d8dec9;color:#5c6a4f;
+  border-radius:10px;padding:10px 14px;font-size:.92rem;margin-bottom:14px}
+.auth-switch{text-align:center;margin-top:16px;font-size:.92rem;color:var(--muted)}
+.setup-steps{margin:6px 0 6px 1.3em;display:flex;flex-direction:column;gap:10px}
+.setup-steps code{background:var(--surface2);padding:1px 7px;border-radius:6px;font-size:.88em}
+.loading-box{text-align:center;color:var(--muted);padding:80px 20px;font-size:1rem}
+.photo .no-img{aspect-ratio:4/3;display:grid;place-content:center;color:var(--faint);
+  font-size:.88rem;text-align:center;padding:12px}
+footer{margin-top:56px;color:var(--faint);font-size:.82rem;text-align:center;letter-spacing:.15em}
+@media (max-width:560px){
+  .wrap{padding:0 14px 56px}
+  header.top{padding-top:30px}
+  .card{padding:18px}
+  .stage-head{padding:14px 16px}
+  .stage-body{padding:6px 16px 16px}
+  .field-row{grid-template-columns:1fr}
+  .lb-btn{width:38px;height:38px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<div class="overlay" id="lightbox" role="dialog" aria-label="照片放大檢視">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="關閉">&times;</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="上一張">&#8249;</button>
+  <img class="lightbox-img" id="lbImg" alt="現場照片">
+  <button class="lb-btn lb-next" id="lbNext" aria-label="下一張">&#8250;</button>
+  <div class="lightbox-cap" id="lbCap"></div>
+</div>
+
+<div class="overlay" id="modalOverlay">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<div id="toast" role="status"></div>
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
+<input type="file" id="importInput" accept="application/json,.json" hidden>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ================= 資料模型與種子資料 ================= */
+var STORAGE_KEY = "shihshih-project-hub-v1";
+
+var DESIGN_STAGES = [
+  ["初步規劃與丈量", ["現場丈量", "需求訪談", "現況照片與紀錄", "屋況評估"]],
+  ["平面配置", ["平面配置提案", "動線與家具配置確認", "配置定案"]],
+  ["設計發展", ["風格與材質方向", "立面設計", "3D／示意圖確認"]],
+  ["施工圖面", ["平面施工圖", "立面施工圖", "水電配置圖", "木作詳圖"]],
+  ["材質與預算確認", ["材質選樣", "預算估算", "報價確認"]]
+];
+var CONSTRUCTION_STAGES = [
+  ["拆除工程", ["保護工程", "拆除作業", "廢棄物清運"]],
+  ["泥作工程", ["砌牆與粉刷", "防水工程", "地坪打底", "磁磚鋪貼"]],
+  ["水電工程", ["管線配置", "迴路與開關定位", "衛浴配管", "測試驗收"]],
+  ["木作工程", ["天花板施作", "隔間與造型牆", "門片與五金", "收邊處理"]],
+  ["油漆工程", ["批土打磨", "底漆施作", "面漆施作"]],
+  ["系統櫃與家具", ["系統櫃丈量下單", "系統櫃安裝", "家具進場定位"]],
+  ["燈具與設備安裝", ["燈具安裝", "衛浴設備安裝", "廚具設備安裝", "空調安裝"]],
+  ["清潔與驗收", ["粗清", "細清", "完工驗收", "交屋點交"]]
+];
+
+function uid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (ch) {
+    var r = Math.random() * 16 | 0, v = ch === "x" ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+function buildStages(type, doneCounts) {
+  var defs = DESIGN_STAGES.map(function (s) { return { title: s[0], kind: "design", tasks: s[1] }; });
+  if (type === "design-build") {
+    defs = defs.concat(CONSTRUCTION_STAGES.map(function (s) {
+      return { title: s[0], kind: "construction", tasks: s[1] };
+    }));
+  }
+  return defs.map(function (d, i) {
+    var doneN = (doneCounts && doneCounts[i]) || 0;
+    return {
+      id: uid(),
+      title: d.title,
+      kind: d.kind,
+      tasks: d.tasks.map(function (t, j) {
+        return { id: uid(), title: t, done: j < doneN };
+      })
+    };
+  });
+}
+function seedData() {
+  var data = {
+    version: 1,
+    cases: [
+      {
+        id: uid(), name: "麻宅", type: "design-build", statusOverride: "",
+        measureDate: "", startDate: "", endDate: "", note: "",
+        photos: [], stages: buildStages("design-build", [4, 3, 3, 4, 2, 3, 2])
+      },
+      {
+        id: uid(), name: "文山獨棟宅", type: "design-build", statusOverride: "",
+        measureDate: "", startDate: "", endDate: "", note: "",
+        photos: [], stages: buildStages("design-build", [4, 3, 2])
+      },
+      {
+        id: uid(), name: "板橋住宅案", type: "design-build", statusOverride: "",
+        measureDate: "2026-12-24", startDate: "", endDate: "", note: "",
+        photos: [], stages: buildStages("design-build", [])
+      },
+      {
+        id: uid(), name: "新生南路案", type: "design-only", statusOverride: "",
+        measureDate: "", startDate: "", endDate: "", note: "純設計委託（無工程）・圖面尚待補完",
+        photos: [], stages: buildStages("design-only", [4, 3, 2])
+      }
+    ]
+  };
+  data.cases.forEach(function (c) { c.myRole = "owner"; });
+  return data;
+}
+
+/* ================= 狀態與儲存 ================= */
+var state = { version: 2, cases: [] };
+var ui = {
+  screen: "loading",        // loading | setup | login | app
+  demo: false,              // 示範模式（本機資料，不連資料庫）
+  view: "dashboard",        // dashboard | detail
+  currentCaseId: null,
+  search: "",
+  filter: "all",
+  preview: false,           // 業主預覽模式
+  openStages: {},           // stageId -> bool
+  sync: "synced",           // synced | syncing | offline | error
+  offlineReadOnly: false,
+  authMode: "signin",       // signin | signup
+  authError: "",
+  authNote: "",
+  authBusy: false,
+  lastLoadAt: 0,
+  invite: null              // 業主邀請面板狀態 {caseId,loading,hasCode,members,plainCode,error}
+};
+function canEdit() { return !ui.preview && !ui.offlineReadOnly; }
+function isViewer(c) { return !!(c && c.myRole === "viewer"); }
+function canEditCase(c) { return canEdit() && !isViewer(c); }
+function ownedCases() { return state.cases.filter(function (c) { return !isViewer(c); }); }
+/* 唯讀是「逐案件」的：被分享（viewer）的案件不能編輯，
+   但任何登入使用者都能新增自己的案件、複製自己的案件、匯入 JSON 到自己的工作區。 */
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.cases)) {
+        parsed.cases.forEach(function (c) { if (!c.myRole) c.myRole = "owner"; });
+        return parsed;
+      }
+    }
+  } catch (e) { /* 讀取失敗則重新種子 */ }
+  var seeded = seedData();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded)); } catch (e) {}
+  return seeded;
+}
+function saveState() {
+  /* 示範模式：存本機；資料庫模式：只更新離線快照（正式資料在 Supabase） */
+  if (ui.demo) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      toast("儲存空間不足，變更未能保存。請刪除部分照片，或先匯出 JSON 備份。");
+      return false;
+    }
+  }
+  saveSnapshot();
+  return true;
+}
+
+
+/* ============================================================
+   Supabase 資料層（無外部套件，直接用 fetch 呼叫官方 API）
+   設定在 config.js：SUPABASE_URL + SUPABASE_ANON_KEY
+   ============================================================ */
+/* ==SUPABASE CLIENT START== */
+var SESSION_KEY = "shihshih-hub-session-v1";
+var PHOTO_BUCKET = "project-photos";
+var sbSession = null;
+var sbRefreshTimer = null;
+
+function sbConfig() {
+  var cfg = (typeof window !== "undefined" && window.APP_CONFIG) || {};
+  return {
+    url: String(cfg.SUPABASE_URL || "").replace(/\/+$/, ""),
+    anonKey: String(cfg.SUPABASE_ANON_KEY || "")
+  };
+}
+function sbConfigured() {
+  var c = sbConfig();
+  return !!(c.url && c.anonKey);
+}
+function sbLoadSession() {
+  try {
+    var raw = localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.access_token && parsed.refresh_token) {
+        sbSession = parsed;
+        return sbSession;
+      }
+    }
+  } catch (e) {}
+  sbSession = null;
+  return null;
+}
+function sbSaveSession(data) {
+  if (!data || !data.access_token) return null;
+  sbSession = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: data.expires_at ||
+      (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+    user: data.user ? { id: data.user.id, email: data.user.email || "" } :
+      (sbSession && sbSession.user) || null
+  };
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(sbSession)); } catch (e) {}
+  sbScheduleRefresh();
+  return sbSession;
+}
+function sbClearSession() {
+  sbSession = null;
+  if (sbRefreshTimer) { clearTimeout(sbRefreshTimer); sbRefreshTimer = null; }
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+function sbScheduleRefresh() {
+  if (sbRefreshTimer) clearTimeout(sbRefreshTimer);
+  if (!sbSession || !sbSession.expires_at) return;
+  var ms = (sbSession.expires_at - Math.floor(Date.now() / 1000) - 120) * 1000;
+  if (ms < 5000) ms = 5000;
+  if (ms > 2147483000) ms = 2147483000;
+  sbRefreshTimer = setTimeout(function () {
+    sbRefresh().catch(function () { /* 下次操作時會再嘗試 */ });
+  }, ms);
+}
+function sbError(status, body) {
+  var msg = "";
+  if (body && typeof body === "object") {
+    msg = body.error_description || body.msg || body.message ||
+      body.error || body.hint || "";
+  }
+  var err = new Error(msg || ("HTTP " + status));
+  err.status = status;
+  err.body = body;
+  return err;
+}
+function sbParseResponse(res) {
+  return res.text().then(function (text) {
+    var body = null;
+    if (text) { try { body = JSON.parse(text); } catch (e) { body = text; } }
+    if (!res.ok) throw sbError(res.status, body);
+    return body;
+  });
+}
+function sbHeaders(extra, useAuth) {
+  var c = sbConfig();
+  var h = { "apikey": c.anonKey };
+  h["Authorization"] = "Bearer " +
+    ((useAuth !== false && sbSession && sbSession.access_token) || c.anonKey);
+  if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+  return h;
+}
+function sbRawFetch(path, opts) {
+  opts = opts || {};
+  var init = { method: opts.method || "GET", headers: sbHeaders(opts.headers, opts.auth) };
+  if (opts.body !== undefined) init.body = opts.body;
+  return fetch(sbConfig().url + path, init);
+}
+function sbRefresh() {
+  if (!sbSession || !sbSession.refresh_token) {
+    return Promise.reject(sbError(401, { message: "no session" }));
+  }
+  return sbRawFetch("/auth/v1/token?grant_type=refresh_token", {
+    method: "POST", auth: false,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: sbSession.refresh_token })
+  }).then(sbParseResponse).then(function (data) {
+    return sbSaveSession(data);
+  });
+}
+function sbEnsureFresh() {
+  if (!sbSession) return Promise.reject(sbError(401, { message: "not signed in" }));
+  var now = Math.floor(Date.now() / 1000);
+  if (sbSession.expires_at && sbSession.expires_at - now < 60) return sbRefresh();
+  return Promise.resolve(sbSession);
+}
+/* 已登入的 API 呼叫：token 過期（401）時自動 refresh 後重試一次 */
+function sbFetch(path, opts) {
+  return sbEnsureFresh().then(function () {
+    return sbRawFetch(path, opts);
+  }).then(function (res) {
+    if (res.status !== 401) return sbParseResponse(res);
+    return sbRefresh().then(function () {
+      return sbRawFetch(path, opts);
+    }).then(sbParseResponse);
+  });
+}
+function sbSignIn(email, password) {
+  return sbRawFetch("/auth/v1/token?grant_type=password", {
+    method: "POST", auth: false,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email, password: password })
+  }).then(sbParseResponse).then(function (data) {
+    sbSaveSession(data);
+    return data;
+  });
+}
+function sbSignUp(email, password) {
+  return sbRawFetch("/auth/v1/signup", {
+    method: "POST", auth: false,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email, password: password })
+  }).then(sbParseResponse).then(function (data) {
+    /* 若專案開啟 email 確認，回傳不會有 session，需先去信箱確認 */
+    if (data && data.access_token) sbSaveSession(data);
+    return data;
+  });
+}
+function sbSignOut() {
+  var done = function () { sbClearSession(); };
+  if (!sbSession) { done(); return Promise.resolve(); }
+  return sbRawFetch("/auth/v1/logout", { method: "POST" })
+    .then(done, done);
+}
+/* ---- PostgREST 資料表 CRUD ---- */
+function sbSelect(table, query) {
+  return sbFetch("/rest/v1/" + table + (query ? "?" + query : ""), {
+    headers: { "Accept": "application/json" }
+  });
+}
+function sbInsert(table, rows) {
+  return sbFetch("/rest/v1/" + table, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
+    body: JSON.stringify(rows)
+  });
+}
+function sbPatch(table, id, fields) {
+  return sbFetch("/rest/v1/" + table + "?id=eq." + encodeURIComponent(id), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+    body: JSON.stringify(fields)
+  });
+}
+function sbDelete(table, query) {
+  return sbFetch("/rest/v1/" + table + "?" + query, {
+    method: "DELETE",
+    headers: { "Prefer": "return=minimal" }
+  });
+}
+/* ---- Storage（私有 bucket，照片） ---- */
+function sbStorageUpload(path, blob) {
+  return sbFetch("/storage/v1/object/" + PHOTO_BUCKET + "/" + path, {
+    method: "POST",
+    headers: { "Content-Type": blob.type || "image/jpeg", "x-upsert": "false" },
+    body: blob
+  });
+}
+function sbStorageDelete(paths) {
+  if (!paths.length) return Promise.resolve();
+  return sbFetch("/storage/v1/object/" + PHOTO_BUCKET, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prefixes: paths })
+  });
+}
+function sbStorageSign(paths, expiresIn) {
+  if (!paths.length) return Promise.resolve({});
+  return sbFetch("/storage/v1/object/sign/" + PHOTO_BUCKET, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: expiresIn || 86400, paths: paths })
+  }).then(function (rows) {
+    var map = {};
+    (rows || []).forEach(function (r) {
+      if (r && r.path && r.signedURL) {
+        map[r.path] = sbConfig().url + "/storage/v1" + r.signedURL;
+      }
+    });
+    return map;
+  });
+}
+function friendlyAuthError(err) {
+  var m = String((err && err.message) || err || "");
+  if (/invalid login credentials/i.test(m)) return "Email 或密碼不正確，請再確認一次。";
+  if (/email not confirmed/i.test(m)) return "這個 Email 尚未確認，請先到信箱點確認連結（或在 Supabase 後台關閉 email 確認）。";
+  if (/already registered|already exists/i.test(m)) return "這個 Email 已經註冊過了，請改用登入。";
+  if (/password/i.test(m) && /(least|weak|short)/i.test(m)) return "密碼太短或太弱，請換一組較長的密碼（至少 6 個字元）。";
+  if (/invalid email|unable to validate email/i.test(m)) return "Email 格式看起來不正確。";
+  if (/rate limit|too many/i.test(m)) return "操作太頻繁，請稍等一下再試。";
+  if (/failed to fetch|network/i.test(m)) return "連不上伺服器，請確認網路與 config.js 的 SUPABASE_URL 是否正確。";
+  return "登入失敗：" + m;
+}
+function friendlyDbError(err) {
+  var m = String((err && err.message) || err || "");
+  if (/failed to fetch|network/i.test(m)) return "網路連線中斷";
+  if (err && err.status === 401) return "登入已過期，請重新登入";
+  if (/relation .* does not exist|schema cache/i.test(m)) {
+    return "資料表不存在，請確認已在 Supabase SQL Editor 執行 schema.sql";
+  }
+  return m;
+}
+/* ==SUPABASE CLIENT END== */
+
+/* ---- 離線快照（最後一次成功載入的資料，唯讀顯示用） ---- */
+var SNAPSHOT_KEY = "shihshih-hub-snapshot-v1";
+function saveSnapshot() {
+  if (ui.demo || !sbSession) return;
+  try {
+    var slim = {
+      savedAt: new Date().toISOString(),
+      userId: sbSession.user && sbSession.user.id,
+      cases: state.cases.map(function (c) {
+        var copy = JSON.parse(JSON.stringify(c));
+        copy.photos = (copy.photos || []).map(function (p) {
+          return { id: p.id, caption: p.caption || "", storagePath: p.storagePath || "",
+                   dataUrl: (p.dataUrl && p.dataUrl.indexOf("data:") === 0) ? p.dataUrl : "" };
+        });
+        return copy;
+      })
+    };
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(slim));
+  } catch (e) { /* 快照存不下不影響正式資料 */ }
+}
+function loadSnapshot() {
+  try {
+    var raw = localStorage.getItem(SNAPSHOT_KEY);
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.cases)) return null;
+    if (sbSession && sbSession.user && parsed.userId &&
+        parsed.userId !== sbSession.user.id) return null;
+    return parsed;
+  } catch (e) { return null; }
+}
+function setSync(status) {
+  ui.sync = status;
+  var el = document.getElementById("syncStatus");
+  if (el) {
+    el.className = "sync-status " + status;
+    var label = el.querySelector(".sync-label");
+    if (label) label.textContent = syncLabel();
+  }
+}
+function syncLabel() {
+  if (ui.demo) return "示範模式（本機資料）";
+  if (ui.offlineReadOnly) return "離線唯讀";
+  if (ui.sync === "syncing") return "同步中…";
+  if (ui.sync === "error") return "同步失敗";
+  if (ui.sync === "offline") return "離線";
+  return "已同步";
+}
+function snapshotState() { return JSON.parse(JSON.stringify(state)); }
+/* 樂觀更新的寫入：失敗時還原畫面並提示 */
+function persist(factory, before, opts) {
+  opts = opts || {};
+  if (ui.demo) { saveState(); return Promise.resolve(); }
+  setSync("syncing");
+  return Promise.resolve().then(factory).then(function (result) {
+    setSync("synced");
+    saveSnapshot();
+    if (opts.onSuccess) opts.onSuccess(result);
+    return result;
+  }).catch(function (err) {
+    if (before) {
+      state = before;
+      if (ui.currentCaseId && !findCase(ui.currentCaseId)) {
+        ui.view = "dashboard"; ui.currentCaseId = null;
+      }
+      saveSnapshot();
+      render();
+    }
+    setSync(navigator.onLine ? "error" : "offline");
+    toast("同步失敗，變更已還原：" + friendlyDbError(err));
+    if (opts.onError) opts.onError(err);
+    throw err;
+  });
+}
+function ownerId() { return sbSession && sbSession.user && sbSession.user.id; }
+function projectRow(c, i) {
+  return { id: c.id, owner_id: ownerId(), name: c.name, type: c.type,
+    status: c.statusOverride || null, note: c.note || "",
+    start_date: c.startDate || null, end_date: c.endDate || null,
+    measure_date: c.measureDate || null, sort_order: i };
+}
+function stageRow(c, s, i) {
+  return { id: s.id, project_id: c.id, owner_id: ownerId(), name: s.title,
+    kind: s.kind || "design", sort_order: i };
+}
+function taskRow(s, t, i) {
+  return { id: t.id, stage_id: s.id, owner_id: ownerId(), name: t.title,
+    done: !!t.done, sort_order: i };
+}
+function photoRow(c, p, i) {
+  return { id: p.id, project_id: c.id, owner_id: ownerId(),
+    storage_path: p.storagePath, caption: p.caption || "", sort_order: i };
+}
+function insertCasesToDb(cases, projectOffset) {
+  var projects = [], stages = [], tasks = [], photos = [];
+  cases.forEach(function (c, ci) {
+    projects.push(projectRow(c, ci + (projectOffset || 0)));
+    c.stages.forEach(function (s, si) {
+      stages.push(stageRow(c, s, si));
+      s.tasks.forEach(function (t, ti) { tasks.push(taskRow(s, t, ti)); });
+    });
+    (c.photos || []).forEach(function (p, pi) {
+      if (p.storagePath) photos.push(photoRow(c, p, pi));
+    });
+  });
+  var chain = Promise.resolve();
+  if (projects.length) chain = chain.then(function () { return sbInsert("projects", projects); });
+  if (stages.length) chain = chain.then(function () { return sbInsert("stages", stages); });
+  if (tasks.length) chain = chain.then(function () { return sbInsert("tasks", tasks); });
+  if (photos.length) chain = chain.then(function () { return sbInsert("photos", photos); });
+  return chain;
+}
+function assembleCases(projects, stages, tasks, photos, signedMap) {
+  var stageById = {}, caseById = {};
+  var cases = projects.map(function (p) {
+    var c = { id: p.id, name: p.name, type: p.type, ownerId: p.owner_id,
+      myRole: (p.owner_id === ownerId()) ? "owner" : "viewer",
+      statusOverride: p.status || "", measureDate: p.measure_date || "",
+      startDate: p.start_date || "", endDate: p.end_date || "",
+      note: p.note || "", photos: [], stages: [] };
+    caseById[c.id] = c;
+    return c;
+  });
+  stages.forEach(function (s) {
+    var stage = { id: s.id, title: s.name, kind: s.kind || "design", tasks: [] };
+    stageById[s.id] = stage;
+    if (caseById[s.project_id]) caseById[s.project_id].stages.push(stage);
+  });
+  tasks.forEach(function (t) {
+    if (stageById[t.stage_id]) {
+      stageById[t.stage_id].tasks.push({ id: t.id, title: t.name, done: !!t.done });
+    }
+  });
+  photos.forEach(function (p) {
+    if (caseById[p.project_id]) {
+      caseById[p.project_id].photos.push({ id: p.id, caption: p.caption || "",
+        storagePath: p.storage_path, dataUrl: signedMap[p.storage_path] || "" });
+    }
+  });
+  return cases;
+}
+function loadFromDb() {
+  setSync("syncing");
+  return Promise.all([
+    sbSelect("projects", "select=*&order=sort_order.asc,created_at.asc"),
+    sbSelect("stages", "select=*&order=sort_order.asc,created_at.asc"),
+    sbSelect("tasks", "select=*&order=sort_order.asc,created_at.asc"),
+    sbSelect("photos", "select=*&order=sort_order.asc,created_at.asc")
+  ]).then(function (res) {
+    var paths = res[3].map(function (p) { return p.storage_path; });
+    return sbStorageSign(paths).catch(function () { return {}; })
+      .then(function (signedMap) { return { res: res, signedMap: signedMap }; });
+  }).then(function (out) {
+    state = { version: 2, cases: assembleCases(
+      out.res[0], out.res[1], out.res[2], out.res[3], out.signedMap) };
+    ui.screen = "app";
+    ui.offlineReadOnly = false;
+    ui.lastLoadAt = Date.now();
+    if (ui.currentCaseId && !findCase(ui.currentCaseId)) {
+      ui.view = "dashboard"; ui.currentCaseId = null;
+    }
+    saveSnapshot();
+    setSync("synced");
+    render();
+  }).catch(function (err) {
+    var snap = loadSnapshot();
+    if (snap && sbSession) {
+      state = { version: 2, cases: snap.cases };
+      ui.screen = "app";
+      ui.offlineReadOnly = true;
+      ui.sync = "offline";
+      render();
+      toast("目前連不上資料庫，先顯示上次同步的資料（唯讀）。");
+      return;
+    }
+    ui.screen = "login";
+    ui.authError = "無法讀取資料庫：" + friendlyDbError(err) +
+      "。請確認 config.js 已填寫，且已在 Supabase SQL Editor 執行 schema.sql。";
+    render();
+  });
+}
+function refreshData(manual) {
+  if (ui.demo || !sbConfigured() || !sbSession) return;
+  if (!manual && Date.now() - ui.lastLoadAt < 15000) return;
+  loadFromDb().then(function () { if (manual) toast("已重新整理"); });
+}
+/* ---- 照片檔案處理 ---- */
+function dataUrlToBlob(dataUrl) {
+  var parts = dataUrl.split(",");
+  var mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+  var bin = atob(parts[1]);
+  var arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+function blobToDataUrl(blob) {
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function () { resolve(reader.result); };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+function photoAsDataUrl(p) {
+  if (!p) return Promise.resolve("");
+  if (p.dataUrl && p.dataUrl.indexOf("data:") === 0) return Promise.resolve(p.dataUrl);
+  var url = p.dataUrl;
+  var getUrl = url ? Promise.resolve(url) :
+    (p.storagePath ? sbStorageSign([p.storagePath], 3600).then(function (m) {
+      return m[p.storagePath] || "";
+    }) : Promise.resolve(""));
+  return getUrl.then(function (u) {
+    if (!u) return "";
+    return fetch(u).then(function (res) {
+      if (!res.ok) throw new Error("photo fetch " + res.status);
+      return res.blob();
+    }).then(blobToDataUrl);
+  }).catch(function () { return ""; });
+}
+function caseWithEmbeddedPhotos(c) {
+  var clone = JSON.parse(JSON.stringify(c));
+  return Promise.all(clone.photos.map(function (p) {
+    return photoAsDataUrl(p).then(function (d) { p.dataUrl = d; delete p.storagePath; });
+  })).then(function () {
+    clone.photos = clone.photos.filter(function (p) { return !!p.dataUrl; });
+    return clone;
+  });
+}
+function storagePathInUse(path, exceptPhotoId) {
+  var used = false;
+  state.cases.forEach(function (c) {
+    (c.photos || []).forEach(function (p) {
+      if (p.storagePath === path && p.id !== exceptPhotoId) used = true;
+    });
+  });
+  return used;
+}
+function cleanupStorage(paths) {
+  var unique = [];
+  paths.forEach(function (path) {
+    if (path && unique.indexOf(path) === -1 && !storagePathInUse(path)) unique.push(path);
+  });
+  if (!unique.length || ui.demo) return Promise.resolve();
+  return sbStorageDelete(unique).catch(function () { /* 清理失敗不影響使用 */ });
+}
+
+/* ================= 工具 ================= */
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function findCase(id) {
+  for (var i = 0; i < state.cases.length; i++) if (state.cases[i].id === id) return state.cases[i];
+  return null;
+}
+function stageProgress(stage) {
+  if (!stage.tasks.length) return 0;
+  var done = stage.tasks.filter(function (t) { return t.done; }).length;
+  return Math.round(done / stage.tasks.length * 100);
+}
+function caseProgress(c) {
+  var total = 0, done = 0;
+  c.stages.forEach(function (s) {
+    s.tasks.forEach(function (t) { total++; if (t.done) done++; });
+  });
+  return total ? Math.round(done / total * 100) : 0;
+}
+function caseCounts(c) {
+  var total = 0, done = 0;
+  c.stages.forEach(function (s) {
+    s.tasks.forEach(function (t) { total++; if (t.done) done++; });
+  });
+  return { total: total, done: done };
+}
+var STATUS_LABEL = {
+  "pending-measure": "待丈量",
+  "in-progress": "進行中",
+  "completed": "已完成",
+  "not-started": "待開始"
+};
+function caseStatus(c) {
+  if (c.statusOverride) return c.statusOverride;
+  var counts = caseCounts(c);
+  if (counts.total > 0 && counts.done === counts.total) return "completed";
+  if (counts.done > 0) return "in-progress";
+  if (c.measureDate) return "pending-measure";
+  return "not-started";
+}
+function typeLabel(c) { return c.type === "design-only" ? "純設計" : "設計＋工程"; }
+function nextPending(c) {
+  for (var i = 0; i < c.stages.length; i++) {
+    var s = c.stages[i];
+    for (var j = 0; j < s.tasks.length; j++) {
+      if (!s.tasks[j].done) return { stage: s.title, task: s.tasks[j].title };
+    }
+  }
+  return null;
+}
+function fmtDate(d) {
+  if (!d) return "";
+  var p = d.split("-");
+  return p.length === 3 ? p[0] + "/" + p[1] + "/" + p[2] : d;
+}
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3400);
+}
+function celebrate(msg) {
+  toast(msg);
+  var colors = ["#b5674c", "#7d8b6f", "#c2a15c", "#d9a08a", "#a9b79a"];
+  for (var i = 0; i < 42; i++) {
+    var piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+    piece.style.animationDelay = (Math.random() * 0.35) + "s";
+    piece.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+    document.body.appendChild(piece);
+    (function (p) { setTimeout(function () { p.remove(); }, 3800); })(piece);
+  }
+}
+function download(filename, content, mime) {
+  var blob = new Blob([content], { type: mime || "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+
+/* ================= 版面：共用 ================= */
+function headerHtml(subtitle) {
+  var account = "";
+  if (ui.screen === "app") {
+    account = '<div class="account-bar">' +
+      '<span class="sync-status ' + ui.sync + '" id="syncStatus">' +
+        '<span class="sync-dot"></span><span class="sync-label">' + syncLabel() + "</span></span>";
+    if (ui.demo) {
+      account += '<button class="btn small" data-action="exit-demo">離開示範模式</button>';
+    } else {
+      account += '<button class="btn small" data-action="refresh-data">重新整理</button>' +
+        (sbSession && sbSession.user && sbSession.user.email ?
+          "<span>" + esc(sbSession.user.email) + "</span>" : "") +
+        '<button class="btn small ghost" data-action="sign-out">登出</button>';
+    }
+    account += "</div>";
+    if (ui.demo) {
+      account += '<div class="demo-banner">示範模式：目前使用的是這台裝置上的本機資料，' +
+        "不會同步。填好 config.js 連上 Supabase 後，資料就會存在資料庫並跨裝置同步。</div>";
+    } else if (ui.offlineReadOnly) {
+      account += '<div class="offline-banner">目前離線或連不上資料庫，顯示的是上次同步的資料（唯讀）。' +
+        "網路恢復後點「重新整理」即可繼續編輯。</div>";
+    }
+  }
+  return '<header class="top">' +
+    '<div class="brand-eyebrow">SHIH SHIH INTERIOR DESIGN</div>' +
+    '<h1 class="brand">拾拾室內設計</h1>' +
+    '<div class="brand-sub">' + esc(subtitle) + '</div>' +
+    '<div class="preview-banner">業主預覽模式：目前為唯讀呈現，所有編輯功能已隱藏。</div>' +
+    account +
+    installBtnHtml() +
+    '</header>';
+}
+function badgesHtml(c) {
+  var st = caseStatus(c);
+  return '<div class="badges">' +
+    '<span class="badge type' + (c.type === "design-only" ? " design-only" : "") + '">' + typeLabel(c) + '</span>' +
+    '<span class="badge status ' + st + '">' + STATUS_LABEL[st] + '</span>' +
+    (isViewer(c) ? '<span class="badge viewer">業主檢視</span>' : '') +
+    '</div>';
+}
+function progressBarHtml(pct) {
+  return '<div class="progress-track"><div class="progress-fill' + (pct === 100 ? " full" : "") +
+    '" style="width:' + pct + '%"></div></div>';
+}
+
+
+/* ================= 版面：設定引導 / 登入 ================= */
+function renderSetup() {
+  document.getElementById("app").innerHTML =
+    headerHtml("多案件設計工程進度表") +
+    '<div class="auth-box" style="max-width:560px">' +
+      "<h2>還差一步：連上資料庫</h2>" +
+      '<div class="sub">這個版本把案件資料存在 Supabase 資料庫，手機和電腦會自動同步。' +
+      "目前 <b>config.js</b> 還是空的，請依序完成：</div>" +
+      '<ol class="setup-steps">' +
+        "<li>到 supabase.com 建立一個免費專案（地區建議選 Singapore 或 Tokyo）。</li>" +
+        "<li>在專案的 <b>SQL Editor</b> 貼上 <code>schema.sql</code> 整份內容並執行，建立資料表與權限。</li>" +
+        "<li>把 <b>Project Settings → API</b> 的 Project URL 與 anon key 填進 <code>config.js</code>，" +
+        "重新上傳到 GitHub Pages 後重新整理這一頁。</li>" +
+      "</ol>" +
+      '<div class="sub" style="margin-top:14px">詳細步驟見同資料夾的 README.md。</div>' +
+      '<button class="btn" data-action="enter-demo" style="width:100%;justify-content:center;padding:11px">' +
+      "先看示範（本機資料）</button>" +
+    "</div>" +
+    "<footer>拾拾室內設計 SHIH SHIH INTERIOR DESIGN</footer>";
+}
+function renderLogin() {
+  var isSignup = ui.authMode === "signup";
+  document.getElementById("app").innerHTML =
+    headerHtml("多案件設計工程進度表") +
+    '<div class="auth-box">' +
+      "<h2>" + (isSignup ? "建立帳號" : "登入") + "</h2>" +
+      '<div class="sub">設計師與業主都用同一個 App 登入：設計師管理案件，業主輸入邀請碼後唯讀查看自己的案件。</div>' +
+      (ui.authError ? '<div class="auth-error">' + esc(ui.authError) + "</div>" : "") +
+      (ui.authNote ? '<div class="auth-note">' + esc(ui.authNote) + "</div>" : "") +
+      '<form id="authForm">' +
+        '<div class="field"><label>Email</label>' +
+          '<input id="auth-email" type="email" autocomplete="email" required></div>' +
+        '<div class="field"><label>密碼</label>' +
+          '<input id="auth-password" type="password" autocomplete="' +
+          (isSignup ? "new-password" : "current-password") + '" required></div>' +
+        '<button class="btn primary" type="submit"' + (ui.authBusy ? " disabled" : "") + ">" +
+          (ui.authBusy ? "處理中…" : (isSignup ? "註冊並登入" : "登入")) + "</button>" +
+      "</form>" +
+      '<div class="auth-switch">' +
+        (isSignup ? "已經有帳號了？" : "還沒有帳號？") +
+        ' <a href="#" data-action="auth-toggle">' + (isSignup ? "改用登入" : "建立帳號") + "</a>" +
+      "</div>" +
+      (sbSession ? '<div class="auth-switch"><a href="#" data-action="retry-load">' +
+        "已登入但資料讀取失敗？點此重新讀取</a></div>" : "") +
+      '<div class="auth-switch"><a href="#" data-action="enter-demo">先看示範（本機資料）</a></div>' +
+    "</div>" +
+    "<footer>拾拾室內設計 SHIH SHIH INTERIOR DESIGN</footer>";
+  document.getElementById("authForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = document.getElementById("auth-email").value.trim();
+    var password = document.getElementById("auth-password").value;
+    if (!email || !password) return;
+    ui.authBusy = true; ui.authError = ""; ui.authNote = ""; render();
+    var action = isSignup ? sbSignUp(email, password) : sbSignIn(email, password);
+    action.then(function (data) {
+      ui.authBusy = false;
+      if (isSignup && !(data && data.access_token)) {
+        ui.authMode = "signin";
+        ui.authNote = "註冊完成！請先到信箱點確認連結，再回來登入。" +
+          "（若不想收確認信，可在 Supabase 後台 Authentication 設定中關閉 email 確認。）";
+        render();
+        return;
+      }
+      ui.screen = "loading"; render();
+      loadFromDb();
+    }).catch(function (err) {
+      ui.authBusy = false;
+      ui.authError = friendlyAuthError(err);
+      render();
+    });
+  });
+}
+function renderLoading() {
+  document.getElementById("app").innerHTML =
+    headerHtml("多案件設計工程進度表") +
+    '<div class="loading-box">正在讀取資料庫…</div>';
+}
+
+/* ================= 版面：案件總覽 ================= */
+var FILTERS = [
+  ["all", "全部"], ["design-build", "設計＋工程"], ["design-only", "純設計"],
+  ["pending-measure", "待丈量"], ["in-progress", "進行中"], ["completed", "已完成"]
+];
+function filteredCases() {
+  var q = ui.search.trim().toLowerCase();
+  return state.cases.filter(function (c) {
+    if (q && c.name.toLowerCase().indexOf(q) === -1 &&
+        (c.note || "").toLowerCase().indexOf(q) === -1) return false;
+    if (ui.filter === "all") return true;
+    if (ui.filter === "design-build" || ui.filter === "design-only") return c.type === ui.filter;
+    return caseStatus(c) === ui.filter;
+  });
+}
+function cardHtml(c) {
+  var pct = caseProgress(c);
+  var next = nextPending(c);
+  var meta = "";
+  if (c.measureDate) meta += "<div>丈量日期：" + esc(fmtDate(c.measureDate)) + "</div>";
+  if (c.startDate) meta += "<div>預計開工：" + esc(fmtDate(c.startDate)) + "</div>";
+  if (c.endDate) meta += "<div>預計完工：" + esc(fmtDate(c.endDate)) + "</div>";
+  if (pct === 100) meta += '<div class="next">全部項目已完成</div>';
+  else if (next) meta += '<div class="next">下一步：<b>' + esc(next.stage) + "・" + esc(next.task) + "</b></div>";
+  return '<article class="card" data-action="open-case" data-id="' + esc(c.id) + '">' +
+    '<div class="card-head"><h2>' + esc(c.name) + "</h2></div>" +
+    badgesHtml(c) +
+    '<div class="progress-row">' + progressBarHtml(pct) +
+    '<div class="progress-pct">' + pct + "%</div></div>" +
+    (meta ? '<div class="card-meta">' + meta + "</div>" : "") +
+    (c.note ? '<div class="card-note">' + esc(c.note) + "</div>" : "") +
+    (canEditCase(c) ?
+      '<div class="card-actions edit-only">' +
+        '<button class="icon-btn" data-action="edit-case" data-id="' + esc(c.id) + '">編輯</button>' +
+        '<button class="icon-btn" data-action="copy-case" data-id="' + esc(c.id) + '">複製</button>' +
+        '<button class="icon-btn danger" data-action="delete-case" data-id="' + esc(c.id) + '">刪除</button>' +
+      "</div>" : "") +
+    "</article>";
+}
+function renderDashboard() {
+  var list = filteredCases();
+  var chips = FILTERS.map(function (f) {
+    return '<button class="chip' + (ui.filter === f[0] ? " on" : "") +
+      '" data-action="filter" data-filter="' + f[0] + '">' + f[1] + "</button>";
+  }).join("");
+  var html = headerHtml("多案件設計工程進度表") +
+    '<div class="top-actions">' +
+      (canEdit() ?
+        '<button class="btn primary edit-only" data-action="add-case">＋ 新增案件</button>' : "") +
+      (!ui.demo && !ui.offlineReadOnly ?
+        '<button class="btn sage" data-action="claim-invite">加入案件（輸入邀請碼）</button>' : "") +
+      '<span class="spacer"></span>' +
+      (canEdit() ?
+        '<button class="btn edit-only" data-action="export-json">匯出 JSON 備份</button>' +
+        '<button class="btn edit-only" data-action="import-json">匯入 JSON</button>' : "") +
+      (ownedCases().length ?
+        '<button class="btn' + (ui.preview ? " active-toggle" : "") + '" data-action="toggle-preview">' +
+          (ui.preview ? "離開業主預覽" : "業主預覽模式") + "</button>" : "") +
+    "</div>" +
+    '<div class="toolbar"><div class="search-box">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>' +
+      '<input type="search" id="searchInput" placeholder="搜尋案件名稱或備註…" value="' + esc(ui.search) + '">' +
+    "</div></div>" +
+    '<div class="chips">' + chips + "</div>" +
+    '<div class="summary-line">共 ' + state.cases.length + " 個案件" +
+      (list.length !== state.cases.length ? "，目前顯示 " + list.length + " 個" : "") + "</div>";
+  if (!state.cases.length && !ui.demo) {
+    html += '<div class="empty"><b>目前還沒有案件</b><br>' +
+      "如果你是業主，請向設計師索取邀請碼，輸入後就能唯讀查看自己的案件進度。<br>" +
+      "如果你是設計師，可以先建立範例案件，或直接新增空白案件開始使用。" +
+      '<div class="empty-actions">' +
+        '<button class="btn sage" data-action="claim-invite">輸入業主邀請碼</button>' +
+        '<button class="btn primary" data-action="seed-samples">我是設計師，建立範例案件</button>' +
+        '<button class="btn" data-action="add-case">新增空白案件</button>' +
+      "</div></div>";
+  } else if (!list.length) {
+    html += '<div class="empty">找不到符合條件的案件。<br>試著清除搜尋或切換篩選。</div>';
+  } else {
+    html += '<div class="grid">' + list.map(cardHtml).join("") + "</div>";
+  }
+  html += "<footer>拾拾室內設計 SHIH SHIH INTERIOR DESIGN</footer>";
+  document.getElementById("app").innerHTML = html;
+  var input = document.getElementById("searchInput");
+  input.addEventListener("input", function () {
+    ui.search = input.value;
+    var pos = input.selectionStart;
+    render();
+    var again = document.getElementById("searchInput");
+    again.focus();
+    try { again.setSelectionRange(pos, pos); } catch (e) {}
+  });
+}
+
+/* ================= 版面：案件詳情 ================= */
+function stageHtml(c, stage) {
+  var pct = stageProgress(stage);
+  var open = ui.openStages[stage.id];
+  if (open === undefined) open = pct > 0 && pct < 100;
+  var tasks = stage.tasks.map(function (t) {
+    return '<div class="task' + (t.done ? " done" : "") + '">' +
+      "<label>" +
+        '<input type="checkbox" data-action="toggle-task" data-stage="' + esc(stage.id) +
+          '" data-task="' + esc(t.id) + '"' + (t.done ? " checked" : "") +
+          (canEditCase(c) ? "" : " disabled") + ">" +
+        '<span class="task-title">' + esc(t.title) + "</span>" +
+      "</label>" +
+      (canEditCase(c) ?
+        '<span class="edit-only">' +
+          '<button class="icon-btn" data-action="rename-task" data-stage="' + esc(stage.id) +
+            '" data-task="' + esc(t.id) + '">改名</button>' +
+          '<button class="icon-btn danger" data-action="delete-task" data-stage="' + esc(stage.id) +
+            '" data-task="' + esc(t.id) + '">刪除</button>' +
+        "</span>" : "") +
+      "</div>";
+  }).join("");
+  if (!stage.tasks.length) tasks = '<div class="card-meta" style="padding:8px 4px">此階段尚無細項。</div>';
+  return '<section class="stage' + (open ? " open" : "") + (pct === 100 ? " done" : "") + '">' +
+    '<div class="stage-head" data-action="toggle-stage" data-stage="' + esc(stage.id) + '">' +
+      '<span class="stage-arrow">&#9654;</span>' +
+      '<span class="stage-name">' + esc(stage.title) + "</span>" +
+      '<span class="stage-kind">' + (stage.kind === "construction" ? "工程" : "設計") + "</span>" +
+      '<span class="stage-pct">' + pct + "%</span>" +
+      (canEditCase(c) ?
+        '<span class="edit-only">' +
+          '<button class="icon-btn" data-action="rename-stage" data-stage="' + esc(stage.id) + '">改名</button>' +
+          '<button class="icon-btn danger" data-action="delete-stage" data-stage="' + esc(stage.id) + '">刪除</button>' +
+        "</span>" : "") +
+    "</div>" +
+    '<div class="stage-bar"><div style="width:' + pct + '%"></div></div>' +
+    '<div class="stage-body">' + tasks +
+      (canEditCase(c) ?
+        '<div class="add-row edit-only">' +
+          '<input type="text" placeholder="新增細項，例如：現場放樣" data-new-task="' + esc(stage.id) + '">' +
+          '<button class="btn small" data-action="add-task" data-stage="' + esc(stage.id) + '">＋ 加入細項</button>' +
+        "</div>" : "") +
+    "</div></section>";
+}
+function photosHtml(c) {
+  var html = '<div class="section-title">現場照片</div>';
+  if (!c.photos.length) {
+    html += '<div class="no-photos">尚未上傳照片' +
+      (canEditCase(c) ? "，點下方按鈕加入現場紀錄。" : "。") + "</div>";
+  } else {
+    html += '<div class="photo-grid">' + c.photos.map(function (p, i) {
+      return '<figure class="photo">' +
+        (p.dataUrl ?
+          '<img src="' + esc(p.dataUrl) + '" alt="' + esc(p.caption || "現場照片") +
+            '" data-action="open-photo" data-index="' + i + '">' :
+          '<div class="no-img">照片需連線後顯示</div>') +
+        (canEditCase(c) ? '<button class="del-photo edit-only" data-action="delete-photo" data-index="' + i + '">刪除</button>' : "") +
+        (p.caption ? "<figcaption>" + esc(p.caption) + "</figcaption>" : "") +
+        "</figure>";
+    }).join("") + "</div>";
+  }
+  if (canEditCase(c)) {
+    html += '<div class="add-row edit-only" style="margin-top:16px">' +
+      '<button class="btn" data-action="add-photo">＋ 上傳照片（自動壓縮）</button></div>';
+  }
+  return html;
+}
+function renderDetail() {
+  var c = findCase(ui.currentCaseId);
+  if (!c) { ui.view = "dashboard"; renderDashboard(); return; }
+  var pct = caseProgress(c);
+  var counts = caseCounts(c);
+  var metaBits = [];
+  if (c.measureDate) metaBits.push("丈量日期：" + fmtDate(c.measureDate));
+  if (c.startDate) metaBits.push("預計開工：" + fmtDate(c.startDate));
+  if (c.endDate) metaBits.push("預計完工：" + fmtDate(c.endDate));
+  metaBits.push("已完成 " + counts.done + " / " + counts.total + " 個細項");
+  var designStages = c.stages.filter(function (s) { return s.kind !== "construction"; });
+  var buildStagesList = c.stages.filter(function (s) { return s.kind === "construction"; });
+  var html = headerHtml("案件進度") +
+    '<div class="back-link"><button class="btn ghost" data-action="back">&#8592; 返回案件總覽</button></div>' +
+    '<div class="detail-head"><h2>' + esc(c.name) + "</h2>" +
+      '<div style="margin-top:10px">' + badgesHtml(c) + "</div>" +
+      '<div class="detail-meta">' + metaBits.map(function (m) {
+        return "<span>" + esc(m) + "</span>";
+      }).join("") + "</div>" +
+      (c.note ? '<div class="detail-note">' + esc(c.note) + "</div>" : "") +
+    "</div>" +
+    (isViewer(c) ?
+      '<div class="viewer-banner">業主檢視模式：您正在查看設計師分享給您的案件，內容為唯讀，進度更新後重新整理即可看到最新狀況。</div>' : "") +
+    '<div class="top-actions">' +
+      (canEditCase(c) ?
+        '<button class="btn edit-only" data-action="edit-case" data-id="' + esc(c.id) + '">編輯案件資訊</button>' +
+        '<button class="btn edit-only" data-action="copy-case" data-id="' + esc(c.id) + '">複製案件</button>' : "") +
+      '<span class="spacer"></span>' +
+      (isViewer(c) && !ui.offlineReadOnly ?
+        '<button class="btn danger" data-action="leave-case" data-id="' + esc(c.id) + '">離開此案件</button>' : "") +
+      (!isViewer(c) ?
+        '<button class="btn' + (ui.preview ? " active-toggle" : "") + '" data-action="toggle-preview">' +
+          (ui.preview ? "離開業主預覽" : "業主預覽模式") + "</button>" : "") +
+    "</div>" +
+    invitePanelHtml(c) +
+    '<div class="overall"><div class="overall-label">整體進度 OVERALL</div>' +
+      '<div class="progress-row">' + progressBarHtml(pct) +
+      '<div class="progress-pct">' + pct + "%</div></div></div>";
+  if (designStages.length) {
+    html += '<div class="section-title">設計階段</div>' +
+      designStages.map(function (s) { return stageHtml(c, s); }).join("");
+  }
+  if (buildStagesList.length) {
+    html += '<div class="section-title">工程階段</div>' +
+      buildStagesList.map(function (s) { return stageHtml(c, s); }).join("");
+  }
+  if (canEditCase(c)) {
+    html += '<div class="add-row edit-only">' +
+      '<input type="text" id="newStageTitle" placeholder="新增階段名稱，例如：軟裝佈置">' +
+      '<select id="newStageKind" style="padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff">' +
+        '<option value="design">設計</option><option value="construction">工程</option></select>' +
+      '<button class="btn small" data-action="add-stage">＋ 加入階段</button></div>';
+  }
+  html += photosHtml(c);
+  html += "<footer>拾拾室內設計 SHIH SHIH INTERIOR DESIGN</footer>";
+  document.getElementById("app").innerHTML = html;
+  document.querySelectorAll("[data-new-task]").forEach(function (input) {
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") addTask(c, input.getAttribute("data-new-task"), input.value);
+    });
+  });
+  var ns = document.getElementById("newStageTitle");
+  if (ns) ns.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") addStage(c);
+  });
+}
+function render() {
+  document.body.classList.toggle("preview", ui.preview);
+  document.body.classList.toggle("readonly", ui.offlineReadOnly);
+  if (ui.screen === "setup") { renderSetup(); return; }
+  if (ui.screen === "login") { renderLogin(); return; }
+  if (ui.screen === "loading") { renderLoading(); return; }
+  if (ui.view === "detail") renderDetail(); else renderDashboard();
+}
+
+/* ================= 操作：案件 ================= */
+function openCaseModal(existing) {
+  var c = existing || {
+    name: "", type: "design-build", statusOverride: "",
+    measureDate: "", startDate: "", endDate: "", note: ""
+  };
+  var statusOpts = [["", "自動判斷（待丈量 → 進行中 → 已完成）"],
+    ["pending-measure", "待丈量"], ["in-progress", "進行中"],
+    ["completed", "已完成"], ["not-started", "待開始"]];
+  document.getElementById("modalBox").innerHTML =
+    "<h3>" + (existing ? "編輯案件資訊" : "新增案件") + "</h3>" +
+    '<div class="field"><label>案件名稱 *</label>' +
+      '<input id="f-name" type="text" value="' + esc(c.name) + '" placeholder="例如：大安住宅案"></div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label>案件類型</label><select id="f-type">' +
+        '<option value="design-build"' + (c.type === "design-build" ? " selected" : "") + ">設計＋工程</option>" +
+        '<option value="design-only"' + (c.type === "design-only" ? " selected" : "") + ">純設計</option>" +
+      "</select></div>" +
+      '<div class="field"><label>狀態</label><select id="f-status">' +
+        statusOpts.map(function (o) {
+          return '<option value="' + o[0] + '"' +
+            (c.statusOverride === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+        }).join("") +
+      "</select></div>" +
+    "</div>" +
+    '<div class="field-row">' +
+      '<div class="field"><label>丈量日期</label>' +
+        '<input id="f-measure" type="date" value="' + esc(c.measureDate) + '"></div>' +
+      '<div class="field"><label>預計開工</label>' +
+        '<input id="f-start" type="date" value="' + esc(c.startDate) + '"></div>' +
+    "</div>" +
+    '<div class="field"><label>預計完工</label>' +
+      '<input id="f-end" type="date" value="' + esc(c.endDate) + '"></div>' +
+    '<div class="field"><label>備註</label>' +
+      '<textarea id="f-note" placeholder="例如：圖面尚待補完">' + esc(c.note) + "</textarea></div>" +
+    (existing ? '<div class="card-meta">提醒：變更類型不會自動增刪既有階段，可在案件內手動調整。</div>' : "") +
+    '<div class="modal-actions">' +
+      '<button class="btn" data-action="close-modal">取消</button>' +
+      '<button class="btn primary" id="f-save">' + (existing ? "儲存" : "建立案件") + "</button>" +
+    "</div>";
+  document.getElementById("modalOverlay").classList.add("show");
+  document.getElementById("f-name").focus();
+  document.getElementById("f-save").addEventListener("click", function () {
+    var name = document.getElementById("f-name").value.trim();
+    if (!name) { toast("請輸入案件名稱"); return; }
+    var vals = {
+      name: name,
+      type: document.getElementById("f-type").value,
+      statusOverride: document.getElementById("f-status").value,
+      measureDate: document.getElementById("f-measure").value,
+      startDate: document.getElementById("f-start").value,
+      endDate: document.getElementById("f-end").value,
+      note: document.getElementById("f-note").value.trim()
+    };
+    var before = snapshotState();
+    if (existing) {
+      Object.assign(existing, vals);
+      saveState(); closeModal(); render();
+      persist(function () {
+        return sbPatch("projects", existing.id, {
+          name: vals.name, type: vals.type, status: vals.statusOverride || null,
+          note: vals.note, start_date: vals.startDate || null,
+          end_date: vals.endDate || null, measure_date: vals.measureDate || null
+        });
+      }, before).then(function () { toast("已儲存「" + name + "」"); }).catch(function () {});
+    } else {
+      var nc = Object.assign({ id: uid(), photos: [], myRole: "owner" }, vals);
+      nc.stages = buildStages(nc.type, []);
+      state.cases.push(nc);
+      ui.view = "detail"; ui.currentCaseId = nc.id;
+      saveState(); closeModal(); render();
+      persist(function () {
+        return insertCasesToDb([nc], state.cases.length - 1);
+      }, before).then(function () { toast("已建立「" + name + "」"); }).catch(function () {});
+    }
+  });
+}
+function closeModal() { document.getElementById("modalOverlay").classList.remove("show"); }
+function copyCase(c) {
+  if (!canEditCase(c)) { toast("業主檢視為唯讀，無法複製案件。"); return; }
+  var before = snapshotState();
+  var clone = JSON.parse(JSON.stringify(c));
+  clone.id = uid();
+  clone.myRole = "owner"; delete clone.ownerId;
+  clone.name = c.name + "（複本）";
+  clone.stages.forEach(function (s) {
+    s.id = uid();
+    s.tasks.forEach(function (t) { t.id = uid(); });
+  });
+  /* 照片列指向同一個 Storage 檔案；刪除時會檢查是否還有其他案件在用 */
+  clone.photos.forEach(function (p) { p.id = uid(); });
+  state.cases.push(clone);
+  saveState(); render();
+  persist(function () {
+    return insertCasesToDb([clone], state.cases.length - 1);
+  }, before).then(function () {
+    toast("已複製為「" + clone.name + "」");
+  }).catch(function () {});
+}
+function deleteCase(c) {
+  if (!canEditCase(c)) { toast("業主檢視為唯讀，無法刪除案件。"); return; }
+  if (!confirm("確定要刪除「" + c.name + "」嗎？此操作無法復原（照片也會一併刪除）。")) return;
+  var before = snapshotState();
+  var paths = (c.photos || []).map(function (p) { return p.storagePath; });
+  state.cases = state.cases.filter(function (x) { return x.id !== c.id; });
+  if (ui.currentCaseId === c.id) { ui.view = "dashboard"; ui.currentCaseId = null; }
+  saveState(); render();
+  persist(function () {
+    return sbDelete("projects", "id=eq." + encodeURIComponent(c.id));
+  }, before, { onSuccess: function () { cleanupStorage(paths); } })
+    .then(function () { toast("已刪除「" + c.name + "」"); }).catch(function () {});
+}
+
+/* ================= 操作：階段與細項 ================= */
+function findStage(c, stageId) {
+  for (var i = 0; i < c.stages.length; i++) if (c.stages[i].id === stageId) return c.stages[i];
+  return null;
+}
+function toggleTask(c, stageId, taskId) {
+  var stage = findStage(c, stageId);
+  if (!stage) return;
+  var task = null;
+  stage.tasks.forEach(function (t) { if (t.id === taskId) task = t; });
+  if (!task) return;
+  var stageWas = stageProgress(stage), caseWas = caseProgress(c);
+  var before = snapshotState();
+  task.done = !task.done;
+  saveState(); render();
+  persist(function () {
+    return sbPatch("tasks", task.id, { done: task.done });
+  }, before).catch(function () {});
+  if (task.done && caseWas < 100 && caseProgress(c) === 100) {
+    celebrate("「" + c.name + "」全部完成，恭喜完工！");
+  } else if (task.done && stageWas < 100 && stageProgress(stage) === 100) {
+    celebrate("「" + stage.title + "」階段完成！");
+  }
+}
+function addTask(c, stageId, title) {
+  title = (title || "").trim();
+  if (!title) { toast("請先輸入細項名稱"); return; }
+  var stage = findStage(c, stageId);
+  if (!stage) return;
+  var before = snapshotState();
+  var task = { id: uid(), title: title, done: false };
+  stage.tasks.push(task);
+  ui.openStages[stageId] = true;
+  saveState(); render();
+  persist(function () {
+    return sbInsert("tasks", [taskRow(stage, task, stage.tasks.length - 1)]);
+  }, before).catch(function () {});
+}
+function addStage(c) {
+  var input = document.getElementById("newStageTitle");
+  var kind = document.getElementById("newStageKind").value;
+  var title = input.value.trim();
+  if (!title) { toast("請先輸入階段名稱"); return; }
+  var before = snapshotState();
+  var stage = { id: uid(), title: title, kind: kind, tasks: [] };
+  if (kind === "design") {
+    var idx = 0;
+    c.stages.forEach(function (s, i) { if (s.kind !== "construction") idx = i + 1; });
+    c.stages.splice(idx, 0, stage);
+  } else {
+    c.stages.push(stage);
+  }
+  ui.openStages[stage.id] = true;
+  saveState(); render();
+  persist(function () {
+    return sbInsert("stages", [stageRow(c, stage, c.stages.indexOf(stage))])
+      .then(function () {
+        return Promise.all(c.stages.map(function (s2, i) {
+          return sbPatch("stages", s2.id, { sort_order: i });
+        }));
+      });
+  }, before).then(function () {
+    toast("已加入階段「" + title + "」");
+  }).catch(function () {});
+}
+
+/* ================= 照片：壓縮上傳與燈箱 ================= */
+var lbState = { photos: [], index: 0 };
+function compressImage(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var maxSide = 1280;
+      var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("read")); };
+    img.src = url;
+  });
+}
+function handlePhotoFiles(c, files) {
+  var list = Array.prototype.slice.call(files);
+  if (!list.length) return;
+  toast(ui.demo ? "照片壓縮處理中…" : "照片壓縮並上傳中…");
+  var chain = Promise.resolve();
+  var added = 0;
+  list.forEach(function (file) {
+    chain = chain.then(function () {
+      return compressImage(file).then(function (dataUrl) {
+        if (ui.demo) {
+          c.photos.push({ id: uid(), dataUrl: dataUrl, caption: "",
+            createdAt: new Date().toISOString() });
+          added++;
+          return;
+        }
+        var photo = { id: uid(), dataUrl: dataUrl, caption: "", storagePath: "" };
+        c.photos.push(photo);
+        render();
+        setSync("syncing");
+        var path = ownerId() + "/" + c.id + "/" + photo.id + ".jpg";
+        return sbStorageUpload(path, dataUrlToBlob(dataUrl))
+          .then(function () {
+            photo.storagePath = path;
+            return sbInsert("photos", [photoRow(c, photo, c.photos.indexOf(photo))]);
+          })
+          .then(function () { return sbStorageSign([path]); })
+          .then(function (map) {
+            if (map[path]) photo.dataUrl = map[path];
+            added++;
+            setSync("synced");
+            saveSnapshot();
+            render();
+          })
+          .catch(function (err) {
+            c.photos = c.photos.filter(function (p) { return p.id !== photo.id; });
+            setSync("error");
+            render();
+            toast("照片上傳失敗，已移除：" + friendlyDbError(err));
+            if (path) cleanupStorage([path]);
+          });
+      }).catch(function () { toast("有一張照片讀取失敗，已略過。"); });
+    });
+  });
+  chain.then(function () {
+    if (added && saveState()) toast("已加入 " + added + " 張照片");
+    render();
+  });
+}
+function showLightbox(photos, index) {
+  lbState.photos = photos; lbState.index = index;
+  updateLightbox();
+  document.getElementById("lightbox").classList.add("show");
+}
+function updateLightbox() {
+  var p = lbState.photos[lbState.index];
+  if (!p) return;
+  document.getElementById("lbImg").src = p.dataUrl;
+  document.getElementById("lbCap").textContent =
+    (p.caption ? p.caption + "　" : "") + (lbState.index + 1) + " / " + lbState.photos.length;
+  var multi = lbState.photos.length > 1;
+  document.getElementById("lbPrev").style.display = multi ? "" : "none";
+  document.getElementById("lbNext").style.display = multi ? "" : "none";
+}
+function stepLightbox(dir) {
+  var n = lbState.photos.length;
+  if (!n) return;
+  lbState.index = (lbState.index + dir + n) % n;
+  updateLightbox();
+}
+function closeLightbox() { document.getElementById("lightbox").classList.remove("show"); }
+
+/* ================= PWA 安裝提示 ================= */
+var deferredInstallPrompt = null;
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+}
+function installBtnHtml() {
+  if (!deferredInstallPrompt || isStandalone()) return "";
+  return '<div class="top-actions"><button class="btn sage" data-action="install-app">' +
+    "安裝到主畫面</button>" +
+    '<span class="card-meta">安裝後可離線開啟，像 App 一樣使用。</span></div>';
+}
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  render();
+});
+window.addEventListener("appinstalled", function () {
+  deferredInstallPrompt = null;
+  toast("已安裝到主畫面");
+  render();
+});
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {
+      /* 以 file:// 直接開啟時無法註冊，忽略即可 */
+    });
+  });
+}
+
+/* ================= 業主邀請（同一個 App、業主自己的帳號） =================
+   設計師為案件產生邀請碼，業主註冊/登入後輸入邀請碼，
+   經資料庫 RPC 驗證後成為該案件的 viewer（唯讀）。
+   資料庫只存邀請碼的 SHA-256 雜湊，明碼只在產生當下顯示一次。 */
+var INVITE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* 排除易混淆字元 I L O 0 1 */
+
+function generateInviteCode() {
+  /* 10 碼 × log2(31) ≈ 49.5 bits 熵，格式 XXXXX-XXXXX */
+  var out = "";
+  var buf = new Uint8Array(32);
+  while (out.length < 10) {
+    window.crypto.getRandomValues(buf);
+    for (var i = 0; i < buf.length && out.length < 10; i++) {
+      if (buf[i] < 248) out += INVITE_ALPHABET[buf[i] % INVITE_ALPHABET.length];
+    }
+  }
+  return out.slice(0, 5) + "-" + out.slice(5);
+}
+function normalizeInviteCode(code) {
+  return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+function sha256Hex(text) {
+  if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) {
+    return Promise.reject(new Error("crypto-unavailable"));
+  }
+  return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+    .then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+}
+function invitePanelHtml(c) {
+  if (isViewer(c) || ui.preview) return "";
+  if (ui.demo) {
+    return '<div class="section-title">業主邀請</div>' +
+      '<div class="invite-panel"><p>業主不需要另外的檔案：連上資料庫後，您可以在這裡產生' +
+      "邀請碼，業主用自己的 Email 註冊同一個 App、輸入邀請碼，就能唯讀查看這個案件。" +
+      "示範模式（本機資料）無法產生邀請碼。</p></div>";
+  }
+  if (!ui.invite || ui.invite.caseId !== c.id) {
+    loadInvitePanel(c);
+    return '<div class="section-title">業主邀請</div>' +
+      '<div class="invite-panel"><p>正在讀取邀請狀態…</p></div>';
+  }
+  var inv = ui.invite;
+  var html = '<div class="section-title">業主邀請</div><div class="invite-panel">' +
+    "<p>產生邀請碼後，把這個 App 的連結與邀請碼傳給業主（例如用 LINE）。" +
+    "業主用自己的 Email 註冊／登入，點「加入案件」輸入邀請碼，就能唯讀查看此案件；" +
+    "同一組邀請碼可讓家人一起加入。邀請碼只顯示一次，資料庫只保存它的雜湊。</p>";
+  if (inv.error) html += '<div class="auth-error">' + esc(inv.error) + "</div>";
+  if (inv.plainCode) {
+    html += '<div class="invite-code">' + esc(inv.plainCode) + "</div>" +
+      '<p>請立刻複製並傳給業主。離開此頁後不會再顯示；忘記了就重新產生一組。</p>' +
+      '<div class="top-actions" style="margin-top:0">' +
+        '<button class="btn sage" data-action="copy-invite-code">複製邀請碼</button>' +
+      "</div>";
+  } else if (inv.loading) {
+    html += "<p>讀取中…</p>";
+  } else if (inv.hasCode) {
+    html += "<p>目前有一組有效的邀請碼（明碼不會再次顯示）。重新產生會讓舊邀請碼立刻失效，" +
+      "但已加入的業主不受影響；撤銷後就不能再用邀請碼加入。</p>";
+  } else {
+    html += "<p>目前尚未產生邀請碼。</p>";
+  }
+  if (!ui.offlineReadOnly) {
+    html += '<div class="top-actions">' +
+      '<button class="btn primary" data-action="generate-invite">' +
+        (inv.hasCode || inv.plainCode ? "重新產生邀請碼" : "產生邀請碼") + "</button>" +
+      ((inv.hasCode || inv.plainCode) ?
+        '<button class="btn danger" data-action="revoke-invite">撤銷邀請碼</button>' : "") +
+      "</div>";
+  }
+  html += '<div class="section-title" style="margin-top:24px">已加入的業主</div>';
+  if (inv.loading) {
+    html += "<p>讀取中…</p>";
+  } else if (!inv.members.length) {
+    html += "<p>尚無業主加入。</p>";
+  } else {
+    html += inv.members.map(function (m) {
+      return '<div class="member-row"><span>' + esc(m.email || "（未提供 Email）") + "</span>" +
+        '<span class="member-meta">加入於 ' + esc(fmtDate(String(m.created_at || "").slice(0, 10))) + "</span>" +
+        '<span class="spacer"></span>' +
+        (!ui.offlineReadOnly ?
+          '<button class="icon-btn danger" data-action="remove-member" data-user="' +
+            esc(m.user_id) + '">移除</button>' : "") +
+        "</div>";
+    }).join("");
+    html += "<p style=\"margin-top:10px\">移除後，該業主會立刻看不到此案件。</p>";
+  }
+  html += "</div>";
+  return html;
+}
+function loadInvitePanel(c) {
+  ui.invite = { caseId: c.id, loading: true, hasCode: false, members: [],
+    plainCode: null, error: "" };
+  Promise.all([
+    sbSelect("project_invite_codes",
+      "select=project_id,created_at&project_id=eq." + encodeURIComponent(c.id)),
+    sbSelect("project_members",
+      "select=project_id,user_id,email,created_at&project_id=eq." +
+      encodeURIComponent(c.id) + "&order=created_at.asc")
+  ]).then(function (res) {
+    if (!ui.invite || ui.invite.caseId !== c.id) return;
+    ui.invite.loading = false;
+    ui.invite.hasCode = !!(res[0] && res[0].length);
+    ui.invite.members = res[1] || [];
+    if (ui.view === "detail" && ui.currentCaseId === c.id) render();
+  }).catch(function (err) {
+    if (!ui.invite || ui.invite.caseId !== c.id) return;
+    ui.invite.loading = false;
+    ui.invite.error = "邀請狀態讀取失敗：" + friendlyDbError(err);
+    if (ui.view === "detail" && ui.currentCaseId === c.id) render();
+  });
+}
+function generateInvite(c) {
+  if (ui.demo) { toast("示範模式無法產生邀請碼，請先連上資料庫。"); return; }
+  if (!(window.crypto && window.crypto.getRandomValues)) {
+    toast("此瀏覽器環境無法產生安全的邀請碼，請在 GitHub Pages 網址（HTTPS）操作。");
+    return;
+  }
+  var code = generateInviteCode();
+  var normalized = normalizeInviteCode(code);
+  sha256Hex(normalized).then(function (hash) {
+    return sbFetch("/rest/v1/project_invite_codes?on_conflict=project_id", {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ project_id: c.id, code_hash: hash, created_by: ownerId() })
+    });
+  }).then(function () {
+    ui.invite = { caseId: c.id, loading: false, hasCode: true,
+      members: (ui.invite && ui.invite.members) || [], plainCode: code, error: "" };
+    render();
+    toast("邀請碼已產生，請複製後傳給業主（只顯示這一次）");
+  }).catch(function (err) {
+    toast("邀請碼產生失敗：" + friendlyDbError(err));
+  });
+}
+function revokeInvite(c) {
+  if (!confirm("撤銷後，現有邀請碼將立刻失效（已加入的業主不受影響）。確定撤銷？")) return;
+  sbDelete("project_invite_codes", "project_id=eq." + encodeURIComponent(c.id))
+    .then(function () {
+      if (ui.invite && ui.invite.caseId === c.id) {
+        ui.invite.hasCode = false; ui.invite.plainCode = null;
+      }
+      render();
+      toast("邀請碼已撤銷");
+    }).catch(function (err) {
+      toast("撤銷失敗：" + friendlyDbError(err));
+    });
+}
+function removeMember(c, userId) {
+  if (!confirm("確定移除這位業主？移除後他會立刻看不到此案件。")) return;
+  sbDelete("project_members",
+    "project_id=eq." + encodeURIComponent(c.id) +
+    "&user_id=eq." + encodeURIComponent(userId))
+    .then(function () {
+      if (ui.invite && ui.invite.caseId === c.id) {
+        ui.invite.members = ui.invite.members.filter(function (m) {
+          return m.user_id !== userId;
+        });
+      }
+      render();
+      toast("已移除業主");
+    }).catch(function (err) {
+      toast("移除失敗：" + friendlyDbError(err));
+    });
+}
+function leaveCase(c) {
+  if (!confirm("確定離開「" + c.name + "」？離開後將看不到此案件，需重新輸入邀請碼才能加入。")) return;
+  sbDelete("project_members",
+    "project_id=eq." + encodeURIComponent(c.id) +
+    "&user_id=eq." + encodeURIComponent(ownerId()))
+    .then(function () {
+      state.cases = state.cases.filter(function (x) { return x.id !== c.id; });
+      ui.view = "dashboard"; ui.currentCaseId = null;
+      saveSnapshot(); render();
+      toast("已離開「" + c.name + "」");
+    }).catch(function (err) {
+      toast("離開失敗：" + friendlyDbError(err));
+    });
+}
+function openClaimModal() {
+  document.getElementById("modalBox").innerHTML =
+    "<h3>加入案件</h3>" +
+    '<div class="field"><label>業主邀請碼</label>' +
+      '<input id="claim-code" type="text" autocomplete="off" autocapitalize="characters" ' +
+      'placeholder="例如：ABCDE-FGHJK" style="text-transform:uppercase;letter-spacing:.12em"></div>' +
+    '<div class="card-meta">邀請碼由設計師提供，大小寫與連字號不影響。加入後您將以唯讀方式查看該案件。</div>' +
+    '<div class="auth-error" id="claim-error" style="display:none;margin-top:14px"></div>' +
+    '<div class="modal-actions">' +
+      '<button class="btn" data-action="close-modal">取消</button>' +
+      '<button class="btn sage" id="claim-submit">加入</button>' +
+    "</div>";
+  document.getElementById("modalOverlay").classList.add("show");
+  var input = document.getElementById("claim-code");
+  input.focus();
+  var submit = function () {
+    var code = normalizeInviteCode(input.value);
+    var errBox = document.getElementById("claim-error");
+    if (code.length < 8) {
+      errBox.textContent = "邀請碼不正確，請確認後再試一次。";
+      errBox.style.display = "block";
+      return;
+    }
+    var btn = document.getElementById("claim-submit");
+    btn.disabled = true; btn.textContent = "加入中…";
+    sbFetch("/rest/v1/rpc/claim_project_invite", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ p_code: code })
+    }).then(function (res) {
+      var row = Array.isArray(res) ? res[0] : res;
+      var name = (row && (row.project_name || row.name)) || "";
+      closeModal();
+      toast(name ? "已加入『" + name + "』" : "已加入案件");
+      ui.view = "dashboard"; ui.currentCaseId = null;
+      loadFromDb();
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "加入";
+      errBox.textContent = "邀請碼不正確或已失效，請向設計師確認後再試一次。";
+      errBox.style.display = "block";
+    });
+  };
+  document.getElementById("claim-submit").addEventListener("click", submit);
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+}
+function seedSampleCases() {
+  var seeded = seedData();
+  setSync("syncing");
+  insertCasesToDb(seeded.cases).then(function () {
+    try { localStorage.setItem("shihshih-hub-seeded-" + ownerId(), "1"); } catch (e) {}
+    setSync("synced");
+    toast("已建立範例案件（麻宅、文山獨棟宅、板橋住宅案、新生南路案）");
+    loadFromDb();
+  }).catch(function (err) {
+    setSync("error");
+    toast("範例案件建立失敗：" + friendlyDbError(err));
+  });
+}
+
+/* ================= JSON 備份 ================= */
+function exportJson() {
+  var d = new Date();
+  var stamp = d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+  toast("正在準備 JSON 備份（嵌入照片中）…");
+  Promise.all(ownedCases().map(caseWithEmbeddedPhotos)).then(function (cases) {
+    download("shihshih-project-hub-backup-" + stamp + ".json",
+      JSON.stringify({ version: 2, cases: cases }, null, 2),
+      "application/json;charset=utf-8");
+    toast("已匯出 JSON 備份");
+  }).catch(function () { toast("匯出失敗，請確認網路後再試一次。"); });
+}
+function importJsonFile(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(reader.result);
+      if (!parsed || !Array.isArray(parsed.cases)) throw new Error("format");
+      parsed.cases.forEach(function (c) {
+        c.id = uid();
+        if (!Array.isArray(c.stages)) c.stages = [];
+        if (!Array.isArray(c.photos)) c.photos = [];
+        c.statusOverride = c.statusOverride || "";
+        c.measureDate = c.measureDate || ""; c.startDate = c.startDate || "";
+        c.endDate = c.endDate || ""; c.note = c.note || "";
+        c.type = c.type === "design-only" ? "design-only" : "design-build";
+        c.stages.forEach(function (s) {
+          s.id = uid();
+          s.kind = s.kind === "construction" ? "construction" : "design";
+          if (!Array.isArray(s.tasks)) s.tasks = [];
+          s.tasks.forEach(function (t) { t.id = uid(); t.done = !!t.done; });
+        });
+        c.photos.forEach(function (ph) { ph.id = uid(); ph.caption = ph.caption || ""; });
+      });
+      if (!confirm("匯入將覆蓋您自己目前全部 " + ownedCases().length +
+          " 個案件，改為備份中的 " + parsed.cases.length + " 個案件（業主分享給您的案件不受影響）" +
+          (ui.demo ? "" : "（資料庫中的資料也會一併覆蓋）") + "。確定繼續？")) return;
+      if (ui.demo) {
+        parsed.cases.forEach(function (c) {
+          c.photos = c.photos.filter(function (ph) {
+            return ph.dataUrl && ph.dataUrl.indexOf("data:") === 0;
+          });
+        });
+        parsed.cases.forEach(function (c) { c.myRole = "owner"; });
+        state = { version: 2, cases: parsed.cases };
+        ui.view = "dashboard"; ui.currentCaseId = null;
+        saveState(); render();
+        toast("已匯入備份，共 " + state.cases.length + " 個案件");
+        return;
+      }
+      importCasesToDb(parsed.cases);
+    } catch (e) {
+      toast("匯入失敗：檔案格式不正確，請選擇先前匯出的 JSON 備份。");
+    }
+  };
+  reader.readAsText(file);
+}
+
+
+function importCasesToDb(cases) {
+  var oldPaths = [];
+  state.cases.forEach(function (c) {
+    (c.photos || []).forEach(function (p) { if (p.storagePath) oldPaths.push(p.storagePath); });
+  });
+  setSync("syncing");
+  toast("正在匯入備份到資料庫…");
+  var chain = Promise.resolve();
+  cases.forEach(function (c) {
+    c.photos.slice().forEach(function (ph) {
+      chain = chain.then(function () {
+        return photoAsDataUrl(ph).then(function (dataUrl) {
+          if (!dataUrl) throw new Error("no photo data");
+          var path = ownerId() + "/" + c.id + "/" + ph.id + ".jpg";
+          return sbStorageUpload(path, dataUrlToBlob(dataUrl)).then(function () {
+            ph.storagePath = path;
+            ph.dataUrl = dataUrl;
+          });
+        }).catch(function () {
+          c.photos = c.photos.filter(function (x) { return x.id !== ph.id; });
+        });
+      });
+    });
+  });
+  var viewerCases = state.cases.filter(function (c) { return isViewer(c); });
+  cases.forEach(function (c) { c.myRole = "owner"; });
+  chain.then(function () {
+    return sbDelete("projects", "owner_id=eq." + encodeURIComponent(ownerId()));
+  }).then(function () {
+    return insertCasesToDb(cases);
+  }).then(function () {
+    state = { version: 2, cases: viewerCases.concat(cases) };
+    ui.view = "dashboard"; ui.currentCaseId = null;
+    ui.offlineReadOnly = false;
+    setSync("synced");
+    saveSnapshot();
+    render();
+    toast("已匯入備份到資料庫，共 " + cases.length + " 個案件");
+    cleanupStorage(oldPaths);
+    refreshData(true);
+  }).catch(function (err) {
+    setSync("error");
+    toast("匯入失敗：" + friendlyDbError(err) + "。正在重新讀取資料庫現況…");
+    loadFromDb();
+  });
+}
+
+/* ================= 事件 ================= */
+document.getElementById("app").addEventListener("click", function (e) {
+  var el = e.target.closest("[data-action]");
+  if (!el) return;
+  var action = el.getAttribute("data-action");
+  var id = el.getAttribute("data-id");
+  var EDIT_ACTIONS = ["add-case", "edit-case", "copy-case", "delete-case",
+    "add-stage", "rename-stage", "delete-stage", "add-task", "rename-task",
+    "delete-task", "add-photo", "delete-photo", "import-json", "export-json",
+    "seed-samples", "generate-invite", "revoke-invite", "remove-member"];
+  if (ui.offlineReadOnly && EDIT_ACTIONS.indexOf(action) !== -1) {
+    toast("目前離線唯讀，連上網路並重新整理後才能編輯。");
+    return;
+  }
+  var c = ui.view === "detail" ? findCase(ui.currentCaseId) : (id ? findCase(id) : null);
+  if (EDIT_ACTIONS.indexOf(action) !== -1) {
+    /* 逐案件把關：viewer 案件一律唯讀（不可編輯/複製/刪除/邀請）；
+       新增案件、匯入 JSON 等「自己工作區」的操作不受 viewer 身分影響。 */
+    if (c && isViewer(c)) { toast("業主檢視為唯讀，無法編輯此案件。"); return; }
+  }
+  switch (action) {
+    case "enter-demo":
+      e.preventDefault();
+      ui.demo = true; ui.preview = false; ui.offlineReadOnly = false;
+      state = loadState();
+      ui.screen = "app"; ui.view = "dashboard"; ui.currentCaseId = null;
+      render();
+      break;
+    case "exit-demo":
+      ui.demo = false;
+      init();
+      break;
+    case "auth-toggle":
+      e.preventDefault();
+      ui.authMode = ui.authMode === "signup" ? "signin" : "signup";
+      ui.authError = ""; ui.authNote = "";
+      render();
+      break;
+    case "retry-load":
+      e.preventDefault();
+      ui.screen = "loading"; render();
+      loadFromDb();
+      break;
+    case "refresh-data":
+      refreshData(true);
+      break;
+    case "sign-out":
+      sbSignOut().then(function () {
+        try { localStorage.removeItem(SNAPSHOT_KEY); } catch (err) {}
+        state = { version: 2, cases: [] };
+        ui.screen = "login"; ui.view = "dashboard"; ui.currentCaseId = null;
+        ui.preview = false; ui.offlineReadOnly = false; ui.invite = null;
+        ui.authError = ""; ui.authNote = "已登出。";
+        render();
+      });
+      break;
+    case "open-case":
+      if (!ui.invite || ui.invite.caseId !== id) ui.invite = null;
+      ui.view = "detail"; ui.currentCaseId = id; render(); window.scrollTo(0, 0); break;
+    case "back":
+      ui.view = "dashboard"; ui.currentCaseId = null; render(); break;
+    case "filter":
+      ui.filter = el.getAttribute("data-filter"); render(); break;
+    case "toggle-preview":
+      ui.preview = !ui.preview; render();
+      toast(ui.preview ? "已進入業主預覽模式（唯讀）" : "已離開業主預覽模式");
+      break;
+    case "install-app":
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function (choice) {
+          if (choice.outcome === "accepted") deferredInstallPrompt = null;
+          render();
+        });
+      }
+      break;
+    case "add-case": openCaseModal(null); break;
+    case "edit-case": if (c) openCaseModal(c); break;
+    case "copy-case": if (c) copyCase(c); break;
+    case "delete-case": if (c) deleteCase(c); break;
+    case "claim-invite": openClaimModal(); break;
+    case "seed-samples": seedSampleCases(); break;
+    case "generate-invite": if (c) generateInvite(c); break;
+    case "revoke-invite": if (c) revokeInvite(c); break;
+    case "remove-member": if (c) removeMember(c, el.getAttribute("data-user")); break;
+    case "leave-case": if (c) leaveCase(c); break;
+    case "copy-invite-code": {
+      var code = ui.invite && ui.invite.plainCode;
+      if (code && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          toast("邀請碼已複製");
+        }).catch(function () { prompt("請複製邀請碼：", code); });
+      } else if (code) {
+        prompt("請複製邀請碼：", code);
+      }
+      break;
+    }
+    case "export-json": exportJson(); break;
+    case "import-json": document.getElementById("importInput").click(); break;
+    case "toggle-stage": {
+      var sid = el.getAttribute("data-stage");
+      var stage = c && findStage(c, sid);
+      var was = ui.openStages[sid];
+      if (was === undefined && stage) {
+        var p = stageProgress(stage);
+        was = p > 0 && p < 100;
+      }
+      ui.openStages[sid] = !was;
+      render();
+      break;
+    }
+    case "add-stage": if (c) addStage(c); break;
+    case "rename-stage": {
+      var stg = c && findStage(c, el.getAttribute("data-stage"));
+      if (stg) {
+        var nt = prompt("階段名稱：", stg.title);
+        if (nt && nt.trim()) {
+          var beforeS = snapshotState();
+          stg.title = nt.trim(); saveState(); render();
+          persist(function () {
+            return sbPatch("stages", stg.id, { name: stg.title });
+          }, beforeS).catch(function () {});
+        }
+      }
+      break;
+    }
+    case "delete-stage": {
+      var stg2 = c && findStage(c, el.getAttribute("data-stage"));
+      if (stg2 && confirm("確定刪除階段「" + stg2.title + "」及其所有細項？")) {
+        var beforeS2 = snapshotState();
+        c.stages = c.stages.filter(function (s) { return s.id !== stg2.id; });
+        saveState(); render();
+        persist(function () {
+          return sbDelete("stages", "id=eq." + encodeURIComponent(stg2.id));
+        }, beforeS2).catch(function () {});
+      }
+      break;
+    }
+    case "add-task": {
+      var input = document.querySelector(
+        '[data-new-task="' + el.getAttribute("data-stage") + '"]');
+      if (c && input) addTask(c, el.getAttribute("data-stage"), input.value);
+      break;
+    }
+    case "rename-task": {
+      var stg3 = c && findStage(c, el.getAttribute("data-stage"));
+      var task = stg3 && stg3.tasks.filter(function (t) {
+        return t.id === el.getAttribute("data-task");
+      })[0];
+      if (task) {
+        var tt = prompt("細項名稱：", task.title);
+        if (tt && tt.trim()) {
+          var beforeT = snapshotState();
+          task.title = tt.trim(); saveState(); render();
+          persist(function () {
+            return sbPatch("tasks", task.id, { name: task.title });
+          }, beforeT).catch(function () {});
+        }
+      }
+      break;
+    }
+    case "delete-task": {
+      var stg4 = c && findStage(c, el.getAttribute("data-stage"));
+      if (stg4) {
+        var beforeT2 = snapshotState();
+        var delTaskId = el.getAttribute("data-task");
+        stg4.tasks = stg4.tasks.filter(function (t) { return t.id !== delTaskId; });
+        saveState(); render();
+        persist(function () {
+          return sbDelete("tasks", "id=eq." + encodeURIComponent(delTaskId));
+        }, beforeT2).catch(function () {});
+      }
+      break;
+    }
+    case "toggle-task": break; /* 由 change 事件處理 */
+    case "add-photo":
+      document.getElementById("photoInput").click(); break;
+    case "open-photo":
+      if (c) showLightbox(c.photos, parseInt(el.getAttribute("data-index"), 10) || 0);
+      break;
+    case "delete-photo":
+      if (c && confirm("確定刪除這張照片？")) {
+        var beforeP = snapshotState();
+        var removed = c.photos.splice(parseInt(el.getAttribute("data-index"), 10), 1)[0];
+        saveState(); render();
+        if (removed) {
+          persist(function () {
+            return sbDelete("photos", "id=eq." + encodeURIComponent(removed.id));
+          }, beforeP, { onSuccess: function () {
+            cleanupStorage([removed.storagePath]);
+          } }).catch(function () {});
+        }
+      }
+      break;
+  }
+});
+document.getElementById("app").addEventListener("change", function (e) {
+  var el = e.target.closest('[data-action="toggle-task"]');
+  if (!el) return;
+  var c = findCase(ui.currentCaseId);
+  if (!c || !canEditCase(c)) return;
+  toggleTask(c, el.getAttribute("data-stage"), el.getAttribute("data-task"));
+});
+document.getElementById("photoInput").addEventListener("change", function (e) {
+  var c = findCase(ui.currentCaseId);
+  if (c && canEditCase(c)) handlePhotoFiles(c, e.target.files);
+  e.target.value = "";
+});
+document.getElementById("importInput").addEventListener("change", function (e) {
+  if (e.target.files[0]) importJsonFile(e.target.files[0]);
+  e.target.value = "";
+});
+document.getElementById("modalOverlay").addEventListener("click", function (e) {
+  if (e.target === this) closeModal();
+  if (e.target.closest('[data-action="close-modal"]')) closeModal();
+});
+document.getElementById("lbClose").addEventListener("click", closeLightbox);
+document.getElementById("lbPrev").addEventListener("click", function () { stepLightbox(-1); });
+document.getElementById("lbNext").addEventListener("click", function () { stepLightbox(1); });
+document.getElementById("lightbox").addEventListener("click", function (e) {
+  if (e.target === this) closeLightbox();
+});
+document.addEventListener("keydown", function (e) {
+  if (document.getElementById("lightbox").classList.contains("show")) {
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") stepLightbox(-1);
+    if (e.key === "ArrowRight") stepLightbox(1);
+  } else if (e.key === "Escape") {
+    closeModal();
+  }
+});
+
+/* ================= 啟動 ================= */
+function init() {
+  sbLoadSession();
+  if (!sbConfigured()) {
+    ui.screen = "setup";
+    render();
+    return;
+  }
+  if (!sbSession) {
+    ui.screen = "login";
+    render();
+    return;
+  }
+  sbScheduleRefresh();
+  ui.screen = "loading";
+  render();
+  loadFromDb();
+}
+window.addEventListener("online", function () {
+  if (ui.screen === "app" && !ui.demo) refreshData(ui.offlineReadOnly);
+});
+window.addEventListener("offline", function () {
+  if (ui.screen === "app" && !ui.demo) setSync("offline");
+});
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible" &&
+      ui.screen === "app" && !ui.demo) refreshData(false);
+});
+init();
+</script>
+</body>
+</html>
