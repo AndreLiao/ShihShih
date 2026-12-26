@@ -3,7 +3,7 @@
    使用者下次開啟時就會抓到新版並清掉舊快取。 */
 "use strict";
 
-var CACHE_NAME = "shihshih-hub-v5";
+var CACHE_NAME = "shihshih-hub-v6";
 var APP_SHELL = [
   "./",
   "./index.html",

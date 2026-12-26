@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f7f3ec">
 <link rel="manifest" href="manifest.webmanifest">
@@ -86,7 +86,7 @@ h1.brand{
 .chip:hover{border-color:var(--accent);color:var(--accent-dark)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#f7f3ec}
 .summary-line{color:var(--muted);font-size:.9rem;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:18px}
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
   padding:22px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,border-color .15s;
@@ -288,14 +288,70 @@ body.readonly .edit-only{display:none !important}
 .photo .no-img{aspect-ratio:4/3;display:grid;place-content:center;color:var(--faint);
   font-size:.88rem;text-align:center;padding:12px}
 footer{margin-top:56px;color:var(--faint);font-size:.82rem;text-align:center;letter-spacing:.15em}
-@media (max-width:560px){
-  .wrap{padding:0 14px 56px}
-  header.top{padding-top:30px}
+/* ---------- RWD：電腦 / 平板 / 手機 ---------- */
+img{max-width:100%}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+@media (min-width:1280px){
+  .wrap{max-width:1180px}
+  .grid{gap:22px}
+  .photo-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
+@media (max-width:900px){
+  .photo-grid{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))}
+  .overall .progress-pct{font-size:1.6rem;min-width:70px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 max(14px,env(safe-area-inset-left)) calc(56px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right))}
+  header.top{padding-top:28px}
+  .brand-eyebrow{letter-spacing:.22em}
+  .top-actions{gap:8px}
+  .top-actions .btn{flex:1 1 auto;justify-content:center;min-height:44px}
+  .top-actions .spacer{display:none}
+  .btn,.chip{min-height:40px}
+  .icon-btn{min-height:36px;padding:6px 10px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .search-box{max-width:none;flex:none}
+  .search-box input{font-size:16px;padding-top:12px;padding-bottom:12px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .grid{grid-template-columns:1fr;gap:14px}
   .card{padding:18px}
-  .stage-head{padding:14px 16px}
+  .card-actions{flex-wrap:wrap}
+  .stage-head{padding:14px 16px;gap:8px}
   .stage-body{padding:6px 16px 16px}
+  .stage-kind{display:none}
+  .task{padding:11px 2px}
+  .task input[type=checkbox]{width:26px;height:26px}
+  .add-row input{flex:1 1 100%;font-size:16px;padding:11px 16px}
+  .add-row .btn{flex:1;justify-content:center;min-height:44px}
+  .photo-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .field-row{grid-template-columns:1fr}
-  .lb-btn{width:38px;height:38px}
+  .field input,.field select,.field textarea{font-size:16px;padding:11px 13px}
+  .auth-box{margin:20px auto;padding:24px 20px}
+  .overlay{padding:12px}
+  .modal-box{width:100%;max-height:92dvh;padding:22px 18px}
+  .modal-actions{flex-direction:column-reverse}
+  .modal-actions .btn{width:100%;justify-content:center;min-height:46px}
+  .invite-panel{padding:18px}
+  .invite-code{font-size:1.2rem;letter-spacing:.1em}
+  .member-row{flex-wrap:wrap}
+  .lb-btn{width:40px;height:40px}
+  .lb-prev{left:8px}.lb-next{right:8px}
+  .lightbox-cap{padding:0 16px;bottom:calc(18px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(20px + env(safe-area-inset-bottom));width:max-content}
+  .detail-meta{gap:4px 12px}
+  .overall{padding:18px}
+}
+@media (max-width:380px){
+  .progress-pct{font-size:1.1rem;min-width:46px}
+  .overall .progress-pct{font-size:1.4rem;min-width:60px}
+  .card h2{font-size:1.18rem}
+  .invite-code{font-size:1.05rem}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .lightbox-img{max-height:78dvh}
+  .modal-box{max-height:94dvh}
 }
 </style>
 </head>
