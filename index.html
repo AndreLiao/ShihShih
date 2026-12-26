@@ -674,7 +674,9 @@ function sbSelect(table, query) {
 function sbInsert(table, rows) {
   return sbFetch("/rest/v1/" + table, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
+    /* 必須用 return=minimal：SELECT 政策經 security definer 函式判斷，
+       INSERT ... RETURNING 時函式看不到剛插入的列，會誤判違反 RLS */
+    headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
     body: JSON.stringify(rows)
   });
 }
